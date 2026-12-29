@@ -33,7 +33,7 @@
     .header h2 { margin: 0; font-size: 20px; }
     form { padding: 24px; }
     .field { margin-bottom: 18px; }
-    label {
+    label.field-label {
       display: block;
       font-weight: 600;
       font-size: 14px;
@@ -54,20 +54,25 @@
       border-color: #2563EB;
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
-    input:disabled { background: #F1F5F9; color: #94A3B8; }
     .hint { font-size: 12px; color: #64748B; margin-top: 4px; }
-    .check-row {
+
+    .radio-group {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+    .radio-option {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-      font-size: 13px;
-      color: #475569;
+      gap: 6px;
+      font-size: 14px;
+      color: #334155;
       cursor: pointer;
     }
-    .check-row input { width: auto; cursor: pointer; }
+    .radio-option input { cursor: pointer; width: 16px; height: 16px; }
     .hidden { display: none; }
-    button {
+
+    button[type="submit"] {
       width: 100%;
       padding: 12px;
       background: #2563EB;
@@ -78,18 +83,67 @@
       font-weight: 600;
       cursor: pointer;
     }
-    button:hover { background: #1D4ED8; }
-    button:disabled { background: #94A3B8; cursor: not-allowed; }
-    .msg {
+    button[type="submit"]:hover { background: #1D4ED8; }
+    button[type="submit"]:disabled { background: #94A3B8; cursor: not-allowed; }
+
+    .msg-error {
       margin-top: 14px;
       padding: 10px 12px;
       border-radius: 8px;
       font-size: 14px;
       text-align: center;
+      background: #FEE2E2;
+      color: #991B1B;
       display: none;
     }
-    .msg.success { background: #DCFCE7; color: #166534; display: block; }
-    .msg.error { background: #FEE2E2; color: #991B1B; display: block; }
+
+    /* Popup แจ้งเตือนบันทึกสำเร็จ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 340px;
+      border-radius: 16px;
+      padding: 28px 24px 22px;
+      text-align: center;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.18);
+    }
+    .check-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #DCFCE7;
+      color: #16A34A;
+      font-size: 32px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+    .modal h3 { margin: 0 0 6px; font-size: 19px; color: #1E293B; }
+    .modal p { margin: 0 0 20px; font-size: 14px; color: #64748B; }
+    .modal button {
+      width: 100%;
+      padding: 11px;
+      background: #16A34A;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .modal button:hover { background: #15803D; }
   </style>
 </head>
 <body>
@@ -100,85 +154,113 @@
 
     <form id="depositForm">
       <div class="field">
-        <label>รหัสบัณฑิต</label>
+        <label class="field-label">รหัสบัณฑิต</label>
         <input type="text" id="gradId" placeholder="กรอกรหัสบัณฑิต (ถ้ามี)" oninput="this.value = this.value.toUpperCase();">
       </div>
 
       <div class="field">
-        <label>รหัสนักศึกษา <span class="req">*</span></label>
+        <label class="field-label">รหัสนักศึกษา <span class="req">*</span></label>
         <input type="tel" id="studentId" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" placeholder="00000000" required oninput="this.value = this.value.replace(/\D/g, '').slice(0, 8);">
         <div class="hint">ตัวเลข 8 หลัก</div>
       </div>
 
       <div class="field">
-        <label>เบอร์ที่ติดต่อได้</label>
-        <input type="tel" id="phone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="0000000000" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10);">
-        <div class="hint" id="phoneHint">ตัวเลข 10 หลัก (ไม่บังคับ)</div>
+        <label class="field-label">ช่องทางติดต่อ</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="contactType" value="phone" checked onchange="switchContactType('phone')">
+            เบอร์โทรศัพท์
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="contactType" value="other" onchange="switchContactType('other')">
+            อื่นๆ (ระบุ)
+          </label>
+        </div>
 
-        <label class="check-row">
-          <input type="checkbox" id="useOtherContact" onchange="toggleOtherContact(this.checked)">
-          ไม่มีเบอร์โทรศัพท์ (ระบุช่องทางติดต่ออื่น)
-        </label>
+        <div id="phoneWrap">
+          <input type="tel" id="phone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="0000000000" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10);">
+          <div class="hint">ตัวเลข 10 หลัก (ไม่บังคับ)</div>
+        </div>
 
-        <div id="otherContactWrap" class="hidden" style="margin-top:10px;">
+        <div id="otherWrap" class="hidden">
           <input type="text" id="otherContact" placeholder="เช่น Line ID, Instagram, Facebook หรืออีเมล">
         </div>
       </div>
 
       <button type="submit" id="submitBtn">บันทึกข้อมูล</button>
-      <div id="message" class="msg"></div>
+      <div id="errorMsg" class="msg-error"></div>
     </form>
+  </div>
+
+  <!-- Popup แจ้งเตือนบันทึกสำเร็จ -->
+  <div class="modal-backdrop" id="successModal">
+    <div class="modal">
+      <div class="check-circle">✓</div>
+      <h3>บันทึกข้อมูลสำเร็จ</h3>
+      <p>ระบบได้รับข้อมูลการฝากของของคุณเรียบร้อยแล้ว</p>
+      <button type="button" onclick="closeSuccessModal()">ตกลง</button>
+    </div>
   </div>
 
   <script>
     
     const API_URL = "https://script.google.com/macros/s/AKfycbwB1NHerVwH0JLUVYLwyH_8oEbYAIJb7YW91SY_OwV6o5hn2zHmwRw8kyNjroTgcYjBew/exec";
 
-    function toggleOtherContact(checked) {
+    function switchContactType(type) {
+      const phoneWrap = document.getElementById("phoneWrap");
+      const otherWrap = document.getElementById("otherWrap");
       const phoneEl = document.getElementById("phone");
-      const phoneHint = document.getElementById("phoneHint");
-      const otherWrap = document.getElementById("otherContactWrap");
       const otherEl = document.getElementById("otherContact");
 
-      phoneEl.disabled = checked;
-      phoneHint.style.display = checked ? "none" : "block";
-      if (checked) {
+      if (type === "other") {
+        phoneWrap.classList.add("hidden");
         phoneEl.value = "";
         otherWrap.classList.remove("hidden");
         otherEl.focus();
       } else {
         otherWrap.classList.add("hidden");
         otherEl.value = "";
+        phoneWrap.classList.remove("hidden");
+        phoneEl.focus();
       }
+    }
+
+    function showSuccessModal() {
+      document.getElementById("successModal").style.display = "flex";
+    }
+
+    function closeSuccessModal() {
+      document.getElementById("successModal").style.display = "none";
     }
 
     document.getElementById("depositForm").addEventListener("submit", async function(e) {
       e.preventDefault();
 
       const btn = document.getElementById("submitBtn");
-      const msg = document.getElementById("message");
+      const errBox = document.getElementById("errorMsg");
 
       const gradId = document.getElementById("gradId").value.trim().toUpperCase();
       const studentId = document.getElementById("studentId").value.trim();
-      const useOtherContact = document.getElementById("useOtherContact").checked;
+      const contactType = document.querySelector('input[name="contactType"]:checked').value;
+      const useOtherContact = contactType === "other";
       const phone = document.getElementById("phone").value.trim();
       const otherContact = document.getElementById("otherContact").value.trim();
 
+      errBox.style.display = "none";
+
       if (!/^\d{8}$/.test(studentId)) {
-        msg.textContent = "กรุณากรอกรหัสนักศึกษาให้ครบ 8 หลัก (ตัวเลขเท่านั้น)";
-        msg.className = "msg error";
+        errBox.textContent = "กรุณากรอกรหัสนักศึกษาให้ครบ 8 หลัก (ตัวเลขเท่านั้น)";
+        errBox.style.display = "block";
         return;
       }
       if (!useOtherContact && phone && !/^\d{10}$/.test(phone)) {
-        msg.textContent = "กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก หรือเว้นว่างไว้";
-        msg.className = "msg error";
+        errBox.textContent = "กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก หรือเว้นว่างไว้";
+        errBox.style.display = "block";
         return;
       }
 
       btn.disabled = true;
       btn.textContent = "กำลังบันทึก...";
-      msg.className = "msg";
-      msg.style.display = "none";
 
       try {
         const res = await fetch(API_URL, {
@@ -192,13 +274,12 @@
         const data = await res.json();
         if (!data.success) throw new Error(data.error || "บันทึกไม่สำเร็จ");
 
-        msg.textContent = "บันทึกการฝากของเรียบร้อยแล้ว";
-        msg.className = "msg success";
         document.getElementById("depositForm").reset();
-        toggleOtherContact(false);
+        switchContactType("phone");
+        showSuccessModal();
       } catch (err) {
-        msg.textContent = "เกิดข้อผิดพลาด: " + err.message;
-        msg.className = "msg error";
+        errBox.textContent = "เกิดข้อผิดพลาด: " + err.message;
+        errBox.style.display = "block";
       } finally {
         btn.disabled = false;
         btn.textContent = "บันทึกข้อมูล";
