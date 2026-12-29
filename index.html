@@ -22,7 +22,7 @@
     }
     .dot {
       width: 8px; height: 8px; border-radius: 50%;
-      background: #22C55E; display: inline-block; animation: pulse 1.8s infinite;
+      background: #22C55E; display: inline-block; animation: pulse 1.5s infinite;
     }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
@@ -34,17 +34,25 @@
     .btn-white { background: #FFFFFF; color: #1E3A5F; }
     .btn-blue { background: #2563EB; color: #FFFFFF; }
     .btn-status {
-      padding: 6px 10px; border-radius: 6px; font-size: 12px;
+      padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600;
       border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; cursor: pointer;
+      transition: all 0.15s;
     }
-    .btn-status.active-stored { background: #2563EB; color: #FFFFFF; border-color: #2563EB; }
+    .btn-status:hover { background: #F8FAFC; }
     .btn-status.active-wait { background: #D97706; color: #FFFFFF; border-color: #D97706; }
     .btn-status.active-done { background: #16A34A; color: #FFFFFF; border-color: #16A34A; }
     .btn-note {
       padding: 6px 10px; border-radius: 6px; font-size: 12px;
       border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155; cursor: pointer;
     }
-    .btn:disabled, .btn-status:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; margin-right: 6px;
+    }
+    .badge-stored { background: #DBEAFE; color: #1D4ED8; }
+    .badge-wait { background: #FEF3C7; color: #92400E; }
+    .badge-done { background: #DCFCE7; color: #166534; }
 
     .stats {
       display: grid; grid-template-columns: repeat(4, 1fr);
@@ -95,7 +103,7 @@
       padding: 11px 10px; text-align: center;
       border-bottom: 1px solid #F1F5F9; font-size: 14px;
     }
-    .status-group { display: flex; gap: 4px; justify-content: center; flex-wrap: nowrap; }
+    .status-group { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: nowrap; }
     .note-text {
       max-width: 180px; overflow: hidden; text-overflow: ellipsis;
       white-space: nowrap; font-size: 13px; color: #475569;
@@ -165,7 +173,7 @@
 
     <div class="toolbar">
       <div class="search-box">
-        <input type="text" id="searchInput" placeholder="ค้นหารหัสบัณฑิต, รหัสนศ., เบอร์/ช่องทางติดต่อ, หมายเหตุ..." oninput="onSearchInput()">
+        <input type="text" id="searchInput" placeholder="ค้นหารหัสบัณฑิต, รหัสนศ., ช่องทางติดต่อ, หมายเหตุ..." oninput="onSearchInput()">
         <button type="button" id="clearSearchBtn" class="clear-btn" onclick="clearSearch()" title="ล้างคำค้นหา">X</button>
       </div>
       <select id="statusFilter" onchange="renderTable()">
@@ -183,7 +191,7 @@
             <th>รหัสบัณฑิต</th>
             <th>รหัสนักศึกษา</th>
             <th>ช่องทางติดต่อ</th>
-            <th>เปลี่ยนสถานะ</th>
+            <th>สถานะ / จัดการ</th>
             <th>หมายเหตุ</th>
           </tr>
         </thead>
@@ -211,7 +219,8 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbwB1NHerVwH0JLUVYLwyH_8oEbYAIJb7YW91SY_OwV6o5hn2zHmwRw8kyNjroTgcYjBew/exec";
 
     let allItems = [];
-    let isUpdating = false;
+    let isFetching = false;
+    let pendingUpdates = 0; // นับจำนวนคำสั่งที่กำลังส่งอยู่ เพื่อกัน polling เขียนทับ
     let lastHash = "";
     let editingRow = null;
 
@@ -230,11 +239,14 @@
     }
 
     async function loadData(force = false) {
-      if (isUpdating) return;
+      if (isFetching || pendingUpdates > 0) return;
+      isFetching = true;
       try {
         const res = await fetch(API_URL + "?action=list&_t=" + Date.now());
         const data = await res.json();
         if (!data.success) throw new Error(data.error || "โหลดข้อมูลไม่สำเร็จ");
+
+        if (pendingUpdates > 0) return; // มีการกดเปลี่ยนสถานะระหว่างรอโหลด ให้ข้ามรอบนี้
 
         const newItems = data.items || [];
         const hash = JSON.stringify(newItems);
@@ -249,6 +261,8 @@
         }
       } catch (err) {
         document.getElementById("syncText").textContent = "เชื่อมต่อขัดข้อง: " + err.message;
+      } finally {
+        isFetching = false;
       }
     }
 
@@ -257,6 +271,12 @@
       document.getElementById("statStored").textContent = allItems.filter(i => i.status === "ฝากแล้ว").length;
       document.getElementById("statWait").textContent = allItems.filter(i => i.status === "รอรับ").length;
       document.getElementById("statDone").textContent = allItems.filter(i => i.status === "รับแล้ว").length;
+    }
+
+    function getBadgeClass(status) {
+      if (status === "รับแล้ว") return "badge-done";
+      if (status === "รอรับ") return "badge-wait";
+      return "badge-stored";
     }
 
     function renderTable() {
@@ -286,7 +306,7 @@
           <td data-label="ช่องทางติดต่อ">${escapeHtml(item.contact)}</td>
           <td data-label="สถานะ">
             <div class="status-group">
-              <button class="btn-status ${item.status === 'ฝากแล้ว' ? 'active-stored' : ''}" onclick="changeStatus(${item.row}, 'ฝากแล้ว')">ฝากแล้ว</button>
+              <span class="badge ${getBadgeClass(item.status)}">${escapeHtml(item.status)}</span>
               <button class="btn-status ${item.status === 'รอรับ' ? 'active-wait' : ''}" onclick="changeStatus(${item.row}, 'รอรับ')">รอรับ</button>
               <button class="btn-status ${item.status === 'รับแล้ว' ? 'active-done' : ''}" onclick="changeStatus(${item.row}, 'รับแล้ว')">รับแล้ว</button>
             </div>
@@ -300,8 +320,20 @@
       `).join("");
     }
 
+    // Optimistic UI: เปลี่ยนหน้าจอทันที แล้วค่อยซิงก์กับ Google Sheet เบื้องหลัง
     async function changeStatus(row, newStatus) {
-      isUpdating = true;
+      const target = allItems.find(i => i.row === row);
+      if (!target || target.status === newStatus) return;
+
+      const prevStatus = target.status;
+      target.status = newStatus;
+      lastHash = JSON.stringify(allItems);
+      updateStats();
+      renderTable();
+
+      pendingUpdates++;
+      document.getElementById("syncText").textContent = "กำลังบันทึก...";
+
       try {
         const res = await fetch(API_URL, {
           method: "POST",
@@ -311,15 +343,17 @@
         const data = await res.json();
         if (!data.success) throw new Error(data.error || "อัปเดตไม่สำเร็จ");
 
-        const target = allItems.find(i => i.row === row);
-        if (target) target.status = newStatus;
+        const now = new Date().toLocaleTimeString("th-TH");
+        document.getElementById("syncText").textContent = "บันทึกแล้ว " + now;
+      } catch (err) {
+        // คืนค่าเดิมถ้าบันทึกไม่สำเร็จ
+        target.status = prevStatus;
         lastHash = JSON.stringify(allItems);
         updateStats();
         renderTable();
-      } catch (err) {
         alert("อัปเดตสถานะไม่สำเร็จ: " + err.message);
       } finally {
-        isUpdating = false;
+        pendingUpdates--;
       }
     }
 
@@ -339,33 +373,39 @@
 
     async function saveNote() {
       if (editingRow === null) return;
-      const btn = document.getElementById("saveNoteBtn");
+      const target = allItems.find(i => i.row === editingRow);
+      if (!target) return;
+
+      const row = editingRow;
+      const prevNote = target.note;
       const note = document.getElementById("noteInput").value.trim();
 
-      isUpdating = true;
-      btn.disabled = true;
-      btn.textContent = "กำลังบันทึก...";
+      target.note = note;
+      lastHash = JSON.stringify(allItems);
+      renderTable();
+      closeNoteModal();
+
+      pendingUpdates++;
+      document.getElementById("syncText").textContent = "กำลังบันทึกหมายเหตุ...";
 
       try {
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "updateNote", row: editingRow, note: note })
+          body: JSON.stringify({ action: "updateNote", row: row, note: note })
         });
         const data = await res.json();
         if (!data.success) throw new Error(data.error || "บันทึกหมายเหตุไม่สำเร็จ");
 
-        const target = allItems.find(i => i.row === editingRow);
-        if (target) target.note = note;
+        const now = new Date().toLocaleTimeString("th-TH");
+        document.getElementById("syncText").textContent = "บันทึกแล้ว " + now;
+      } catch (err) {
+        target.note = prevNote;
         lastHash = JSON.stringify(allItems);
         renderTable();
-        closeNoteModal();
-      } catch (err) {
         alert("เกิดข้อผิดพลาด: " + err.message);
       } finally {
-        btn.disabled = false;
-        btn.textContent = "บันทึกหมายเหตุ";
-        isUpdating = false;
+        pendingUpdates--;
       }
     }
 
@@ -378,7 +418,7 @@
     }
 
     loadData(true);
-    setInterval(() => loadData(false), 5000);
+    setInterval(() => loadData(false), 2000); // ซิงก์ทุก 2 วินาที
   </script>
 </body>
 </html>
