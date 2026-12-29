@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Admin - ระบบจัดการการฝากของ</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { margin: 0; padding: 14px; background: #F1F5F9; color: #1E293B; }
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    .topbar {
+      background: #1E3A5F; color: #FFFFFF; padding: 16px 20px;
+      border-radius: 12px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .topbar h2 { margin: 0; font-size: 18px; }
+    .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sync-status {
+      font-size: 12px; color: #CBD5E1; margin-top: 4px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #22C55E; display: inline-block; animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .btn {
+      padding: 8px 14px; border-radius: 8px; border: none;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .btn-white { background: #FFFFFF; color: #1E3A5F; }
+    .btn-blue { background: #2563EB; color: #FFFFFF; }
+    .btn-status {
+      padding: 6px 10px; border-radius: 6px; font-size: 12px;
+      border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; cursor: pointer;
+    }
+    .btn-status.active-stored { background: #2563EB; color: #FFFFFF; border-color: #2563EB; }
+    .btn-status.active-wait { background: #D97706; color: #FFFFFF; border-color: #D97706; }
+    .btn-status.active-done { background: #16A34A; color: #FFFFFF; border-color: #16A34A; }
+    .btn-note {
+      padding: 6px 10px; border-radius: 6px; font-size: 12px;
+      border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155; cursor: pointer;
+    }
+    .btn:disabled, .btn-status:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 10px; margin-bottom: 14px;
+    }
+    .stat-card {
+      background: #FFFFFF; padding: 12px; border-radius: 10px;
+      text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .stat-label { font-size: 12px; color: #64748B; }
+    .stat-value { font-size: 22px; font-weight: 700; margin-top: 2px; }
+    .c-blue { color: #1D4ED8; }
+    .c-amber { color: #B45309; }
+    .c-green { color: #166534; }
+
+    .toolbar {
+      background: #FFFFFF; padding: 12px; border-radius: 10px;
+      display: flex; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .search-box { position: relative; flex: 1; min-width: 220px; }
+    .search-box input {
+      width: 100%; padding: 10px 36px 10px 12px;
+      border: 1px solid #CBD5E1; border-radius: 8px; font-size: 14px;
+    }
+    .clear-btn {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: #E2E8F0; color: #475569; border: none; border-radius: 50%;
+      width: 24px; height: 24px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: none; align-items: center; justify-content: center;
+    }
+    .toolbar select {
+      padding: 10px 12px; border: 1px solid #CBD5E1;
+      border-radius: 8px; font-size: 14px; background: #FFFFFF;
+    }
+
+    .table-wrap {
+      background: #FFFFFF; border-radius: 12px;
+      overflow-x: auto; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      background: #F8FAFC; color: #334155; font-weight: 600;
+      font-size: 13px; padding: 12px; text-align: center;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    td {
+      padding: 11px 10px; text-align: center;
+      border-bottom: 1px solid #F1F5F9; font-size: 14px;
+    }
+    .status-group { display: flex; gap: 4px; justify-content: center; flex-wrap: nowrap; }
+    .note-text {
+      max-width: 180px; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; font-size: 13px; color: #475569;
+    }
+    .empty { text-align: center; padding: 36px 16px; color: #64748B; font-size: 14px; }
+
+    /* Modal แก้ไขหมายเหตุ */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal {
+      background: #FFFFFF; width: 100%; max-width: 400px;
+      border-radius: 12px; padding: 20px; box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+    }
+    .modal h3 { margin: 0 0 10px; font-size: 16px; }
+    .modal textarea {
+      width: 100%; padding: 10px; border: 1px solid #CBD5E1;
+      border-radius: 8px; font-size: 14px; resize: vertical;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+    @media (max-width: 720px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .table-wrap { background: transparent; box-shadow: none; }
+      table, thead, tbody, th, td, tr { display: block; width: 100%; }
+      thead { display: none; }
+      tbody tr {
+        background: #FFFFFF; border-radius: 12px; padding: 14px;
+        margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      }
+      tbody td {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 6px 0; border: none; text-align: right;
+      }
+      tbody td::before {
+        content: attr(data-label); font-weight: 600; color: #64748B;
+        font-size: 13px; text-align: left;
+      }
+      .status-group { justify-content: flex-end; }
+      .toolbar select { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h2>Admin - จัดการรายการฝากของ</h2>
+        <div class="sync-status">
+          <span class="dot"></span>
+          <span id="syncText">กำลังเชื่อมต่อ...</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-white" onclick="window.open('form.html', '_blank')">＋ เปิดหน้าฟอร์ม User</button>
+        <button class="btn btn-blue" onclick="loadData(true)">↻ รีเฟรช</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card"><div class="stat-label">ทั้งหมด</div><div class="stat-value" id="statTotal">0</div></div>
+      <div class="stat-card"><div class="stat-label">ฝากแล้ว</div><div class="stat-value c-blue" id="statStored">0</div></div>
+      <div class="stat-card"><div class="stat-label">รอรับ</div><div class="stat-value c-amber" id="statWait">0</div></div>
+      <div class="stat-card"><div class="stat-label">รับแล้ว</div><div class="stat-value c-green" id="statDone">0</div></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="ค้นหารหัสบัณฑิต, รหัสนศ., เบอร์/ช่องทางติดต่อ, หมายเหตุ..." oninput="onSearchInput()">
+        <button type="button" id="clearSearchBtn" class="clear-btn" onclick="clearSearch()" title="ล้างคำค้นหา">X</button>
+      </div>
+      <select id="statusFilter" onchange="renderTable()">
+        <option value="ALL">ทุกสถานะ</option>
+        <option value="ฝากแล้ว">ฝากแล้ว</option>
+        <option value="รอรับ">รอรับ</option>
+        <option value="รับแล้ว">รับแล้ว</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>รหัสบัณฑิต</th>
+            <th>รหัสนักศึกษา</th>
+            <th>ช่องทางติดต่อ</th>
+            <th>เปลี่ยนสถานะ</th>
+            <th>หมายเหตุ</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="5" class="empty">กำลังโหลดข้อมูล...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal แก้ไขหมายเหตุ -->
+  <div class="modal-backdrop" id="noteModal">
+    <div class="modal">
+      <h3 id="noteModalTitle">แก้ไขหมายเหตุ</h3>
+      <textarea id="noteInput" rows="3" placeholder="เพิ่มรายละเอียดเพิ่มเติม เช่น กระเป๋าเป้สีดำ 1 ใบ..."></textarea>
+      <div class="modal-actions">
+        <button class="btn" style="background:#E2E8F0; color:#334155;" onclick="closeNoteModal()">ยกเลิก</button>
+        <button class="btn btn-blue" id="saveNoteBtn" onclick="saveNote()">บันทึกหมายเหตุ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    
+    const API_URL = "https://script.google.com/macros/s/AKfycbwB1NHerVwH0JLUVYLwyH_8oEbYAIJb7YW91SY_OwV6o5hn2zHmwRw8kyNjroTgcYjBew/exec";
+
+    let allItems = [];
+    let isUpdating = false;
+    let lastHash = "";
+    let editingRow = null;
+
+    function onSearchInput() {
+      const val = document.getElementById("searchInput").value;
+      document.getElementById("clearSearchBtn").style.display = val ? "flex" : "none";
+      renderTable();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("searchInput");
+      input.value = "";
+      document.getElementById("clearSearchBtn").style.display = "none";
+      input.focus();
+      renderTable();
+    }
+
+    async function loadData(force = false) {
+      if (isUpdating) return;
+      try {
+        const res = await fetch(API_URL + "?action=list&_t=" + Date.now());
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || "โหลดข้อมูลไม่สำเร็จ");
+
+        const newItems = data.items || [];
+        const hash = JSON.stringify(newItems);
+        const now = new Date().toLocaleTimeString("th-TH");
+        document.getElementById("syncText").textContent = "อัปเดตล่าสุด " + now;
+
+        if (force || hash !== lastHash) {
+          allItems = newItems;
+          lastHash = hash;
+          updateStats();
+          renderTable();
+        }
+      } catch (err) {
+        document.getElementById("syncText").textContent = "เชื่อมต่อขัดข้อง: " + err.message;
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("statTotal").textContent = allItems.length;
+      document.getElementById("statStored").textContent = allItems.filter(i => i.status === "ฝากแล้ว").length;
+      document.getElementById("statWait").textContent = allItems.filter(i => i.status === "รอรับ").length;
+      document.getElementById("statDone").textContent = allItems.filter(i => i.status === "รับแล้ว").length;
+    }
+
+    function renderTable() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("statusFilter").value;
+      const tbody = document.getElementById("tableBody");
+
+      const filtered = allItems.filter(item => {
+        const matchStatus = statusFilter === "ALL" || item.status === statusFilter;
+        const matchSearch = !q ||
+          item.gradId.toLowerCase().includes(q) ||
+          item.studentId.toLowerCase().includes(q) ||
+          item.contact.toLowerCase().includes(q) ||
+          item.note.toLowerCase().includes(q);
+        return matchStatus && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">ไม่พบรายการที่ค้นหา</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr>
+          <td data-label="รหัสบัณฑิต">${escapeHtml(item.gradId)}</td>
+          <td data-label="รหัสนักศึกษา"><strong>${escapeHtml(item.studentId)}</strong></td>
+          <td data-label="ช่องทางติดต่อ">${escapeHtml(item.contact)}</td>
+          <td data-label="สถานะ">
+            <div class="status-group">
+              <button class="btn-status ${item.status === 'ฝากแล้ว' ? 'active-stored' : ''}" onclick="changeStatus(${item.row}, 'ฝากแล้ว')">ฝากแล้ว</button>
+              <button class="btn-status ${item.status === 'รอรับ' ? 'active-wait' : ''}" onclick="changeStatus(${item.row}, 'รอรับ')">รอรับ</button>
+              <button class="btn-status ${item.status === 'รับแล้ว' ? 'active-done' : ''}" onclick="changeStatus(${item.row}, 'รับแล้ว')">รับแล้ว</button>
+            </div>
+          </td>
+          <td data-label="หมายเหตุ">
+            <button class="btn-note" onclick="openNoteModal(${item.row})" title="${escapeHtml(item.note || 'เพิ่มหมายเหตุ')}">
+              <span class="note-text">${item.note ? escapeHtml(item.note) : '✎ เพิ่ม'}</span>
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function changeStatus(row, newStatus) {
+      isUpdating = true;
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "updateStatus", row: row, status: newStatus })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || "อัปเดตไม่สำเร็จ");
+
+        const target = allItems.find(i => i.row === row);
+        if (target) target.status = newStatus;
+        lastHash = JSON.stringify(allItems);
+        updateStats();
+        renderTable();
+      } catch (err) {
+        alert("อัปเดตสถานะไม่สำเร็จ: " + err.message);
+      } finally {
+        isUpdating = false;
+      }
+    }
+
+    function openNoteModal(row) {
+      const target = allItems.find(i => i.row === row);
+      if (!target) return;
+      editingRow = row;
+      document.getElementById("noteModalTitle").textContent = "หมายเหตุ (รหัสนศ. " + target.studentId + ")";
+      document.getElementById("noteInput").value = target.note || "";
+      document.getElementById("noteModal").style.display = "flex";
+    }
+
+    function closeNoteModal() {
+      editingRow = null;
+      document.getElementById("noteModal").style.display = "none";
+    }
+
+    async function saveNote() {
+      if (editingRow === null) return;
+      const btn = document.getElementById("saveNoteBtn");
+      const note = document.getElementById("noteInput").value.trim();
+
+      isUpdating = true;
+      btn.disabled = true;
+      btn.textContent = "กำลังบันทึก...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "updateNote", row: editingRow, note: note })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || "บันทึกหมายเหตุไม่สำเร็จ");
+
+        const target = allItems.find(i => i.row === editingRow);
+        if (target) target.note = note;
+        lastHash = JSON.stringify(allItems);
+        renderTable();
+        closeNoteModal();
+      } catch (err) {
+        alert("เกิดข้อผิดพลาด: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "บันทึกหมายเหตุ";
+        isUpdating = false;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    loadData(true);
+    setInterval(() => loadData(false), 5000);
+  </script>
+</body>
+</html>

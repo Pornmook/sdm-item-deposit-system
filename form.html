@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>แบบฟอร์มฝากของ</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #F1F5F9;
+      color: #1E293B;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(30, 58, 95, 0.1);
+      overflow: hidden;
+    }
+    .header {
+      background: #1E3A5F;
+      color: #FFFFFF;
+      padding: 20px 24px;
+      text-align: center;
+    }
+    .header h2 { margin: 0; font-size: 20px; }
+    form { padding: 24px; }
+    .field { margin-bottom: 18px; }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    .req { color: #DC2626; }
+    input[type="text"], input[type="tel"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    input#gradId { text-transform: uppercase; }
+    input:focus {
+      outline: none;
+      border-color: #2563EB;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    input:disabled { background: #F1F5F9; color: #94A3B8; }
+    .hint { font-size: 12px; color: #64748B; margin-top: 4px; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #475569;
+      cursor: pointer;
+    }
+    .check-row input { width: auto; cursor: pointer; }
+    .hidden { display: none; }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #2563EB;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #1D4ED8; }
+    button:disabled { background: #94A3B8; cursor: not-allowed; }
+    .msg {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      text-align: center;
+      display: none;
+    }
+    .msg.success { background: #DCFCE7; color: #166534; display: block; }
+    .msg.error { background: #FEE2E2; color: #991B1B; display: block; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h2>บันทึกการฝากของ</h2>
+    </div>
+
+    <form id="depositForm">
+      <div class="field">
+        <label>รหัสบัณฑิต</label>
+        <input type="text" id="gradId" placeholder="กรอกรหัสบัณฑิต (ถ้ามี)" oninput="this.value = this.value.toUpperCase();">
+      </div>
+
+      <div class="field">
+        <label>รหัสนักศึกษา <span class="req">*</span></label>
+        <input type="tel" id="studentId" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" placeholder="00000000" required oninput="this.value = this.value.replace(/\D/g, '').slice(0, 8);">
+        <div class="hint">ตัวเลข 8 หลัก</div>
+      </div>
+
+      <div class="field">
+        <label>เบอร์ที่ติดต่อได้</label>
+        <input type="tel" id="phone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="0000000000" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10);">
+        <div class="hint" id="phoneHint">ตัวเลข 10 หลัก (ไม่บังคับ)</div>
+
+        <label class="check-row">
+          <input type="checkbox" id="useOtherContact" onchange="toggleOtherContact(this.checked)">
+          ไม่มีเบอร์โทรศัพท์ (ระบุช่องทางติดต่ออื่น)
+        </label>
+
+        <div id="otherContactWrap" class="hidden" style="margin-top:10px;">
+          <input type="text" id="otherContact" placeholder="เช่น Line ID, Instagram, Facebook หรืออีเมล">
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn">บันทึกข้อมูล</button>
+      <div id="message" class="msg"></div>
+    </form>
+  </div>
+
+  <script>
+    
+    const API_URL = "https://script.google.com/macros/s/AKfycbwB1NHerVwH0JLUVYLwyH_8oEbYAIJb7YW91SY_OwV6o5hn2zHmwRw8kyNjroTgcYjBew/exec";
+
+    function toggleOtherContact(checked) {
+      const phoneEl = document.getElementById("phone");
+      const phoneHint = document.getElementById("phoneHint");
+      const otherWrap = document.getElementById("otherContactWrap");
+      const otherEl = document.getElementById("otherContact");
+
+      phoneEl.disabled = checked;
+      phoneHint.style.display = checked ? "none" : "block";
+      if (checked) {
+        phoneEl.value = "";
+        otherWrap.classList.remove("hidden");
+        otherEl.focus();
+      } else {
+        otherWrap.classList.add("hidden");
+        otherEl.value = "";
+      }
+    }
+
+    document.getElementById("depositForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const btn = document.getElementById("submitBtn");
+      const msg = document.getElementById("message");
+
+      const gradId = document.getElementById("gradId").value.trim().toUpperCase();
+      const studentId = document.getElementById("studentId").value.trim();
+      const useOtherContact = document.getElementById("useOtherContact").checked;
+      const phone = document.getElementById("phone").value.trim();
+      const otherContact = document.getElementById("otherContact").value.trim();
+
+      if (!/^\d{8}$/.test(studentId)) {
+        msg.textContent = "กรุณากรอกรหัสนักศึกษาให้ครบ 8 หลัก (ตัวเลขเท่านั้น)";
+        msg.className = "msg error";
+        return;
+      }
+      if (!useOtherContact && phone && !/^\d{10}$/.test(phone)) {
+        msg.textContent = "กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก หรือเว้นว่างไว้";
+        msg.className = "msg error";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "กำลังบันทึก...";
+      msg.className = "msg";
+      msg.style.display = "none";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "save",
+            form: { gradId, studentId, useOtherContact, phone, otherContact }
+          })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || "บันทึกไม่สำเร็จ");
+
+        msg.textContent = "บันทึกการฝากของเรียบร้อยแล้ว";
+        msg.className = "msg success";
+        document.getElementById("depositForm").reset();
+        toggleOtherContact(false);
+      } catch (err) {
+        msg.textContent = "เกิดข้อผิดพลาด: " + err.message;
+        msg.className = "msg error";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "บันทึกข้อมูล";
+      }
+    });
+  </script>
+</body>
+</html>
