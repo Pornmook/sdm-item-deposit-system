@@ -32,19 +32,24 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     }
     .btn-white { background: #FFFFFF; color: #1E3A5F; }
+    .btn-sheet { background: #16A34A; color: #FFFFFF; }
     .btn-blue { background: #2563EB; color: #FFFFFF; }
-    .btn-status {
+    .btn-done-toggle {
       padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600;
       border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; cursor: pointer;
       transition: all 0.15s;
     }
-    .btn-status:hover { background: #F8FAFC; }
-    .btn-status.active-wait { background: #D97706; color: #FFFFFF; border-color: #D97706; }
-    .btn-status.active-done { background: #16A34A; color: #FFFFFF; border-color: #16A34A; }
+    .btn-done-toggle:hover { background: #F8FAFC; }
+    .btn-done-toggle.active { background: #16A34A; color: #FFFFFF; border-color: #16A34A; }
     .btn-note {
       padding: 6px 10px; border-radius: 6px; font-size: 12px;
       border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155; cursor: pointer;
     }
+    .btn-wait {
+      padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600;
+      border: 1px solid #D97706; background: #FEF3C7; color: #92400E; cursor: pointer;
+    }
+    .btn-wait.active { background: #D97706; color: #FFFFFF; }
 
     .badge {
       display: inline-block; padding: 3px 9px; border-radius: 999px;
@@ -110,16 +115,24 @@
     }
     .empty { text-align: center; padding: 36px 16px; color: #64748B; font-size: 14px; }
 
-    /* Modal แก้ไขหมายเหตุ */
+    /* Modal แก้ไขหมายเหตุ + รอรับ */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
     .modal {
-      background: #FFFFFF; width: 100%; max-width: 400px;
+      background: #FFFFFF; width: 100%; max-width: 420px;
       border-radius: 12px; padding: 20px; box-shadow: 0 12px 28px rgba(0,0,0,0.18);
     }
-    .modal h3 { margin: 0 0 10px; font-size: 16px; }
+    .modal h3 { margin: 0 0 12px; font-size: 16px; }
+    .wait-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .wait-row input[type="date"] {
+      padding: 6px 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 13px;
+    }
+    .hidden { display: none; }
     .modal textarea {
       width: 100%; padding: 10px; border: 1px solid #CBD5E1;
       border-radius: 8px; font-size: 14px; resize: vertical;
@@ -160,6 +173,7 @@
       </div>
       <div class="topbar-actions">
         <button class="btn btn-white" onclick="window.open('form.html', '_blank')">＋ เปิดหน้าฟอร์ม User</button>
+        <button class="btn btn-sheet" onclick="openSheet()">sheet</button>
         <button class="btn btn-blue" onclick="loadData(true)">↻ รีเฟรช</button>
       </div>
     </div>
@@ -177,7 +191,7 @@
         <button type="button" id="clearSearchBtn" class="clear-btn" onclick="clearSearch()" title="ล้างคำค้นหา">X</button>
       </div>
       <select id="statusFilter" onchange="renderTable()">
-        <option value="ALL">ทุกสถานะ</option>
+        <option value="ALL">ทั้งหมด</option>
         <option value="ฝากแล้ว">ฝากแล้ว</option>
         <option value="รอรับ">รอรับ</option>
         <option value="รับแล้ว">รับแล้ว</option>
@@ -202,27 +216,40 @@
     </div>
   </div>
 
-  <!-- Modal แก้ไขหมายเหตุ -->
+  <!-- Modal แก้ไขหมายเหตุ + รอรับ -->
   <div class="modal-backdrop" id="noteModal">
     <div class="modal">
       <h3 id="noteModalTitle">แก้ไขหมายเหตุ</h3>
-      <textarea id="noteInput" rows="3" placeholder="เพิ่มรายละเอียดเพิ่มเติม เช่น กระเป๋าเป้สีดำ 1 ใบ..."></textarea>
+      <div class="wait-row">
+        <button type="button" class="btn-wait" id="waitToggleBtn" onclick="toggleWaitMode()">รอรับ</button>
+        <input type="date" id="waitDateInput" class="hidden" onchange="applyWaitDate()">
+      </div>
+      <textarea id="noteInput" rows="3"></textarea>
       <div class="modal-actions">
         <button class="btn" style="background:#E2E8F0; color:#334155;" onclick="closeNoteModal()">ยกเลิก</button>
-        <button class="btn btn-blue" id="saveNoteBtn" onclick="saveNote()">บันทึกหมายเหตุ</button>
+        <button class="btn btn-blue" onclick="saveNote()">บันทึกหมายเหตุ</button>
       </div>
     </div>
   </div>
 
   <script>
-    
+    // >>> ใส่ URL เว็บแอป Apps Script (/exec) <<<
     const API_URL = "https://script.google.com/macros/s/AKfycbwB1NHerVwH0JLUVYLwyH_8oEbYAIJb7YW91SY_OwV6o5hn2zHmwRw8kyNjroTgcYjBew/exec";
+    // >>> ใส่ URL หน้า Google Sheet <<<
+    const SHEET_URL = https://docs.google.com/spreadsheets/d/12zOuuq2H4yf96O2z8fi5vEQxzpH-PSLrBcrHof0_j1o/edit?usp=sharing;
 
     let allItems = [];
     let isFetching = false;
-    let pendingUpdates = 0; // นับจำนวนคำสั่งที่กำลังส่งอยู่ เพื่อกัน polling เขียนทับ
+    let pendingUpdates = 0;
     let lastHash = "";
     let editingRow = null;
+    let waitMode = false;
+
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    function openSheet() {
+      window.open(SHEET_URL, "_blank");
+    }
 
     function onSearchInput() {
       const val = document.getElementById("searchInput").value;
@@ -245,8 +272,7 @@
         const res = await fetch(API_URL + "?action=list&_t=" + Date.now());
         const data = await res.json();
         if (!data.success) throw new Error(data.error || "โหลดข้อมูลไม่สำเร็จ");
-
-        if (pendingUpdates > 0) return; // มีการกดเปลี่ยนสถานะระหว่างรอโหลด ให้ข้ามรอบนี้
+        if (pendingUpdates > 0) return;
 
         const newItems = data.items || [];
         const hash = JSON.stringify(newItems);
@@ -307,8 +333,7 @@
           <td data-label="สถานะ">
             <div class="status-group">
               <span class="badge ${getBadgeClass(item.status)}">${escapeHtml(item.status)}</span>
-              <button class="btn-status ${item.status === 'รอรับ' ? 'active-wait' : ''}" onclick="changeStatus(${item.row}, 'รอรับ')">รอรับ</button>
-              <button class="btn-status ${item.status === 'รับแล้ว' ? 'active-done' : ''}" onclick="changeStatus(${item.row}, 'รับแล้ว')">รับแล้ว</button>
+              <button class="btn-done-toggle ${item.status === 'รับแล้ว' ? 'active' : ''}" onclick="toggleReceived(${item.row})">รับแล้ว</button>
             </div>
           </td>
           <td data-label="หมายเหตุ">
@@ -320,12 +345,18 @@
       `).join("");
     }
 
-    // Optimistic UI: เปลี่ยนหน้าจอทันที แล้วค่อยซิงก์กับ Google Sheet เบื้องหลัง
-    async function changeStatus(row, newStatus) {
+    // กดปุ่ม "รับแล้ว" เพื่อเปลี่ยนเป็นรับแล้ว กดซ้ำเพื่อยกเลิก
+    async function toggleReceived(row) {
       const target = allItems.find(i => i.row === row);
-      if (!target || target.status === newStatus) return;
+      if (!target) return;
 
       const prevStatus = target.status;
+      let newStatus = "รับแล้ว";
+      if (target.status === "รับแล้ว") {
+        // ถ้ายกเลิก หากในหมายเหตุมีคำว่า "รอรับ" ให้กลับไปเป็น "รอรับ" ไม่งั้นเป็น "ฝากแล้ว"
+        newStatus = (target.note || "").includes("รอรับ") ? "รอรับ" : "ฝากแล้ว";
+      }
+
       target.status = newStatus;
       lastHash = JSON.stringify(allItems);
       updateStats();
@@ -342,11 +373,8 @@
         });
         const data = await res.json();
         if (!data.success) throw new Error(data.error || "อัปเดตไม่สำเร็จ");
-
-        const now = new Date().toLocaleTimeString("th-TH");
-        document.getElementById("syncText").textContent = "บันทึกแล้ว " + now;
+        document.getElementById("syncText").textContent = "บันทึกแล้ว " + new Date().toLocaleTimeString("th-TH");
       } catch (err) {
-        // คืนค่าเดิมถ้าบันทึกไม่สำเร็จ
         target.status = prevStatus;
         lastHash = JSON.stringify(allItems);
         updateStats();
@@ -361,9 +389,53 @@
       const target = allItems.find(i => i.row === row);
       if (!target) return;
       editingRow = row;
+      waitMode = target.status === "รอรับ" || (target.note || "").startsWith("รอรับ");
+
       document.getElementById("noteModalTitle").textContent = "หมายเหตุ (รหัสนศ. " + target.studentId + ")";
       document.getElementById("noteInput").value = target.note || "";
+      document.getElementById("waitDateInput").value = "";
+      updateWaitUI();
       document.getElementById("noteModal").style.display = "flex";
+    }
+
+    function toggleWaitMode() {
+      waitMode = !waitMode;
+      const noteEl = document.getElementById("noteInput");
+      if (waitMode) {
+        const dateVal = document.getElementById("waitDateInput").value;
+        noteEl.value = dateVal ? formatWaitText(dateVal) : "รอรับ";
+      } else {
+        document.getElementById("waitDateInput").value = "";
+        noteEl.value = noteEl.value.replace(/^รอรับ(\s+\d{1,2}\s+[A-Za-z]{3}\s+\d{4})?\s*/, "").trim();
+      }
+      updateWaitUI();
+    }
+
+    function updateWaitUI() {
+      const btn = document.getElementById("waitToggleBtn");
+      const dateEl = document.getElementById("waitDateInput");
+      if (waitMode) {
+        btn.classList.add("active");
+        dateEl.classList.remove("hidden");
+      } else {
+        btn.classList.remove("active");
+        dateEl.classList.add("hidden");
+      }
+    }
+
+    function formatWaitText(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return `รอรับ ${d} ${MONTHS[m - 1]} ${y}`;
+    }
+
+    function applyWaitDate() {
+      const dateVal = document.getElementById("waitDateInput").value;
+      const noteEl = document.getElementById("noteInput");
+      if (dateVal) {
+        noteEl.value = formatWaitText(dateVal);
+      } else {
+        noteEl.value = "รอรับ";
+      }
     }
 
     function closeNoteModal() {
@@ -378,10 +450,20 @@
 
       const row = editingRow;
       const prevNote = target.note;
+      const prevStatus = target.status;
       const note = document.getElementById("noteInput").value.trim();
 
+      let newStatus = target.status;
+      if (waitMode) {
+        newStatus = "รอรับ";
+      } else if (target.status === "รอรับ") {
+        newStatus = "ฝากแล้ว";
+      }
+
       target.note = note;
+      target.status = newStatus;
       lastHash = JSON.stringify(allItems);
+      updateStats();
       renderTable();
       closeNoteModal();
 
@@ -392,16 +474,16 @@
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "updateNote", row: row, note: note })
+          body: JSON.stringify({ action: "updateNote", row: row, note: note, status: newStatus })
         });
         const data = await res.json();
         if (!data.success) throw new Error(data.error || "บันทึกหมายเหตุไม่สำเร็จ");
-
-        const now = new Date().toLocaleTimeString("th-TH");
-        document.getElementById("syncText").textContent = "บันทึกแล้ว " + now;
+        document.getElementById("syncText").textContent = "บันทึกแล้ว " + new Date().toLocaleTimeString("th-TH");
       } catch (err) {
         target.note = prevNote;
+        target.status = prevStatus;
         lastHash = JSON.stringify(allItems);
+        updateStats();
         renderTable();
         alert("เกิดข้อผิดพลาด: " + err.message);
       } finally {
@@ -418,7 +500,7 @@
     }
 
     loadData(true);
-    setInterval(() => loadData(false), 2000); // ซิงก์ทุก 2 วินาที
+    setInterval(() => loadData(false), 2000);
   </script>
 </body>
 </html>
