@@ -27,44 +27,41 @@
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
     .btn {
-      padding: 8px 14px; border-radius: 8px; border: none;
+      padding: 8px 13px; border-radius: 8px; border: none;
       font-size: 13px; font-weight: 600; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     }
     .btn-white { background: #FFFFFF; color: #1E3A5F; }
+    .btn-amber { background: #F59E0B; color: #FFFFFF; }
     .btn-sheet { background: #16A34A; color: #FFFFFF; }
     .btn-blue { background: #2563EB; color: #FFFFFF; }
     .btn-gray { background: #E2E8F0; color: #334155; }
-    .btn-done-toggle {
-      padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600;
-      border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; cursor: pointer;
-      transition: all 0.15s; white-space: nowrap;
+    .btn-danger { background: #FEE2E2; color: #B91C1C; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 6px; }
+
+    /* Color-coded status dropdown (replaces badge + button) */
+    .status-select {
+      padding: 7px 26px 7px 12px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+      background-size: 10px;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23334155'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
     }
-    .btn-done-toggle:hover { background: #F8FAFC; }
-    .btn-done-toggle.active { background: #16A34A; color: #FFFFFF; border-color: #16A34A; }
-    .btn-edit {
-      padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
-      border: 1px solid #CBD5E1; background: #F8FAFC; color: #1E3A5F; cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-edit:hover { background: #E2E8F0; }
+    .status-stored { background-color: #DBEAFE; color: #1D4ED8; border-color: #93C5FD; }
+    .status-wait   { background-color: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+    .status-done   { background-color: #DCFCE7; color: #166534; border-color: #86EFAC; }
+
     .btn-note {
       padding: 6px 10px; border-radius: 6px; font-size: 12px;
       border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155; cursor: pointer;
     }
-    .btn-wait {
-      padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 600;
-      border: 1px solid #D97706; background: #FEF3C7; color: #92400E; cursor: pointer;
-    }
-    .btn-wait.active { background: #D97706; color: #FFFFFF; }
-
-    .badge {
-      display: inline-block; padding: 3px 10px; border-radius: 999px;
-      font-size: 12px; font-weight: 600; white-space: nowrap;
-    }
-    .badge-stored { background: #DBEAFE; color: #1D4ED8; }
-    .badge-wait { background: #FEF3C7; color: #92400E; }
-    .badge-done { background: #DCFCE7; color: #166534; }
 
     .stats {
       display: grid; grid-template-columns: repeat(4, 1fr);
@@ -115,7 +112,6 @@
       padding: 11px 10px; text-align: center;
       border-bottom: 1px solid #F1F5F9; font-size: 14px;
     }
-    .status-group { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: nowrap; }
     .note-text {
       max-width: 160px; overflow: hidden; text-overflow: ellipsis;
       white-space: nowrap; font-size: 13px; color: #475569; display: inline-block;
@@ -124,60 +120,74 @@
     .empty { text-align: center; padding: 36px 16px; color: #64748B; font-size: 14px; }
     .id-mobile-only { display: none; }
 
-    /* Modal */
+    /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
     }
     .modal {
-      background: #FFFFFF; width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto;
-      border-radius: 12px; padding: 20px; box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+      background: #FFFFFF; width: 100%; max-width: 440px; max-height: 92vh;
+      overflow-y: auto; border-radius: 14px; padding: 20px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.2);
     }
-    .modal h3 { margin: 0 0 14px; font-size: 16px; color: #1E3A5F; }
+    .modal-wide { max-width: 640px; }
+    .modal h3 { margin: 0 0 12px; font-size: 17px; color: #1E3A5F; }
     .form-field { margin-bottom: 12px; }
     .form-field label {
       display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px;
     }
-    .req { color: #DC2626; }
     .form-field input[type="text"],
-    .form-field input[type="tel"],
     .form-field select,
     .form-field textarea {
       width: 100%; padding: 9px 11px; border: 1px solid #CBD5E1;
       border-radius: 8px; font-size: 14px; background: #FFFFFF;
     }
-    .form-field input:focus,
-    .form-field select:focus,
-    .form-field textarea:focus {
-      outline: none; border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    .detail-box {
+      background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;
+      padding: 10px 12px; font-size: 13px; margin-bottom: 12px; line-height: 1.6;
     }
-    .wait-row {
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-      margin-bottom: 10px;
+    .wait-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .btn-wait {
+      padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      border: 1px solid #D97706; background: #FEF3C7; color: #92400E; cursor: pointer;
     }
-    .wait-row input[type="date"] {
-      padding: 6px 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 13px;
-    }
+    .btn-wait.active { background: #D97706; color: #FFFFFF; }
     .hidden { display: none; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+    /* Form Builder Cards */
+    .builder-field {
+      border: 1px solid #CBD5E1; border-left: 4px solid #2563EB;
+      border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #F8FAFC;
+    }
+    .builder-row {
+      display: grid; grid-template-columns: 1fr 150px; gap: 8px; margin-bottom: 8px;
+    }
+    .builder-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-top: 8px;
+    }
+    .builder-footer label {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600; color: #475569; margin: 0; cursor: pointer;
+    }
+    .builder-actions { display: flex; gap: 4px; }
+    .builder-hint { font-size: 12px; color: #64748B; margin-top: 3px; }
 
     /* Toast */
     .toast {
       position: fixed; bottom: 18px; left: 50%;
       transform: translateX(-50%) translateY(16px);
-      background: #1E293B; color: #FFFFFF;
-      padding: 10px 18px; border-radius: 999px;
-      font-size: 13px; font-weight: 600;
+      background: #1E293B; color: #FFFFFF; padding: 10px 18px;
+      border-radius: 999px; font-size: 13px; font-weight: 600;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
       z-index: 100; white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .toast.ok { background: #16A34A; }
     .toast.err { background: #DC2626; }
 
-    /* ===== Mobile: แสดงเฉพาะ รหัส/Student ID และ สถานะ ===== */
     @media (max-width: 720px) {
       body { padding: 10px; }
       .stats { grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -185,71 +195,29 @@
       .stat-label { font-size: 11px; }
       .stat-value { font-size: 18px; }
       .toolbar select { width: 100%; }
+      .builder-row { grid-template-columns: 1fr; }
 
       .table-wrap { background: transparent; box-shadow: none; }
       table, tbody { display: block; width: 100%; }
       thead { display: none; }
-
       tbody tr {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        background: #FFFFFF;
-        border-radius: 10px;
-        padding: 12px 14px;
-        margin-bottom: 8px;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        background: #FFFFFF; border-radius: 10px; padding: 12px 14px;
+        margin-bottom: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
       }
       tbody tr.empty-row { display: block; text-align: center; }
-
-      /* ซ่อนคอลัมน์ที่ไม่จำเป็นบนมือถือ */
       .col-desktop-only { display: none; }
 
-      /* แสดง ID ด้านซ้าย (แตะเพื่อเปิดฟอร์มแก้ไข) */
       td.col-id-mobile {
-        display: block;
-        flex: 1;
-        min-width: 0;
-        padding: 0;
-        border: none;
-        text-align: left;
-        cursor: pointer;
+        display: block; flex: 1; min-width: 0; padding: 0;
+        border: none; text-align: left; cursor: pointer;
       }
       .id-mobile-only { display: block; }
-      .mobile-grad {
-        font-size: 16px;
-        font-weight: 700;
-        color: #1E3A5F;
-        line-height: 1.2;
-      }
-      .mobile-sid {
-        font-size: 14px;
-        font-weight: 600;
-        color: #475569;
-        line-height: 1.3;
-      }
-      .mobile-sid.primary {
-        font-size: 16px;
-        font-weight: 700;
-        color: #1E293B;
-      }
-      .mobile-edit-hint {
-        font-size: 11px;
-        color: #94A3B8;
-        margin-top: 2px;
-      }
-
-      /* แสดงสถานะ + ปุ่มรับแล้วด้านขวา */
-      td.col-status {
-        display: flex;
-        align-items: center;
-        padding: 0;
-        border: none;
-        flex-shrink: 0;
-      }
-      .status-group { gap: 6px; }
-      .btn-done-toggle { padding: 7px 12px; font-size: 13px; }
+      .mobile-grad { font-size: 16px; font-weight: 700; color: #1E3A5F; line-height: 1.2; }
+      .mobile-sid { font-size: 14px; font-weight: 600; color: #475569; line-height: 1.3; }
+      .mobile-sid.primary { font-size: 16px; font-weight: 700; color: #1E293B; }
+      .mobile-edit-hint { font-size: 11px; color: #94A3B8; margin-top: 2px; }
+      td.col-status { display: flex; align-items: center; padding: 0; border: none; flex-shrink: 0; }
     }
   </style>
 </head>
@@ -266,6 +234,7 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <button class="btn btn-amber" onclick="openFormBuilder()">⚙ แก้ไขฟอร์ม</button>
         <button class="btn btn-white" onclick="window.open('form.html', '_blank')">＋ ฟอร์ม User</button>
         <button class="btn btn-sheet" onclick="openSheet()">sheet</button>
         <button class="btn btn-blue" onclick="loadData(true)">↻ รีเฟรช</button>
@@ -299,56 +268,56 @@
             <th>รหัสบัณฑิต</th>
             <th>รหัสนักศึกษา</th>
             <th>ช่องทางติดต่อ</th>
-            <th>สถานะ / จัดการ</th>
+            <th>สถานะ</th>
             <th>หมายเหตุ</th>
-            <th>แก้ไข</th>
           </tr>
         </thead>
         <tbody id="tableBody">
-          <tr class="empty-row"><td colspan="6" class="empty">กำลังโหลดข้อมูล...</td></tr>
+          <tr class="empty-row"><td colspan="5" class="empty">กำลังโหลดข้อมูล...</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
-  <!-- Modal แก้ไขข้อมูลทั้งหมด (Edit Form) -->
-  <div class="modal-backdrop" id="editModal">
+  <!-- Modal รายละเอียด & หมายเหตุรายการ -->
+  <div class="modal-backdrop" id="noteModal">
     <div class="modal">
-      <h3 id="editModalTitle">แก้ไขรายการ</h3>
-      <form id="editForm" onsubmit="saveEdit(event)">
-        <div class="form-field">
-          <label>รหัสบัณฑิต</label>
-          <input type="text" id="editGradId" placeholder="กรอกรหัสบัณฑิต (ถ้ามี)" oninput="this.value = this.value.toUpperCase();">
-        </div>
-        <div class="form-field">
-          <label>รหัสนักศึกษา <span class="req">*</span></label>
-          <input type="tel" id="editStudentId" inputmode="numeric" maxlength="8" required oninput="this.value = this.value.replace(/\D/g, '').slice(0, 8);">
-        </div>
-        <div class="form-field">
-          <label>ช่องทางติดต่อ</label>
-          <input type="text" id="editContact" placeholder="เบอร์โทร / Line / IG / Facebook">
-        </div>
-        <div class="form-field">
-          <label>สถานะ</label>
-          <select id="editStatus" onchange="onEditStatusChange()">
-            <option value="ฝากแล้ว">ฝากแล้ว</option>
-            <option value="รอรับ">รอรับ</option>
-            <option value="รับแล้ว">รับแล้ว</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label>หมายเหตุ</label>
-          <div class="wait-row">
-            <button type="button" class="btn-wait" id="waitToggleBtn" onclick="toggleWaitMode()">รอรับ</button>
-            <input type="date" id="waitDateInput" class="hidden" onchange="applyWaitDate()">
-          </div>
-          <textarea id="editNote" rows="3" placeholder="เพิ่มหมายเหตุ..."></textarea>
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-gray" onclick="closeEditModal()">ยกเลิก</button>
-          <button type="submit" class="btn btn-blue">บันทึกการแก้ไข</button>
-        </div>
-      </form>
+      <h3 id="noteModalTitle">รายละเอียด / หมายเหตุ</h3>
+      <div class="detail-box" id="itemDetailBox"></div>
+      <div class="wait-row">
+        <button type="button" class="btn-wait" id="waitToggleBtn" onclick="toggleWaitMode()">รอรับ</button>
+        <input type="date" id="waitDateInput" class="hidden" onchange="applyWaitDate()" style="padding:5px 8px;border:1px solid #CBD5E1;border-radius:6px;">
+      </div>
+      <div class="form-field">
+        <textarea id="noteInput" rows="3" placeholder="เพิ่มหมายเหตุ..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-gray" onclick="closeNoteModal()">ยกเลิก</button>
+        <button type="button" class="btn btn-blue" onclick="saveNote()">บันทึกหมายเหตุ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Form Builder (แก้ไขฟอร์ม User สำหรับงานถัดไป) -->
+  <div class="modal-backdrop" id="builderModal">
+    <div class="modal modal-wide">
+      <h3>⚙ แก้ไขฟอร์ม User (สำหรับงานถัดไป)</h3>
+
+      <div class="form-field">
+        <label>ชื่อหัวข้อฟอร์ม</label>
+        <input type="text" id="builderTitle" placeholder="เช่น บันทึกการฝากของ - งานรับปริญญา 2570">
+      </div>
+
+      <div id="builderFields"></div>
+
+      <button type="button" class="btn btn-gray" style="width:100%; border:1.5px dashed #94A3B8;" onclick="addBuilderField()">
+        ＋ เพิ่มคำถาม / ช่องกรอกใหม่
+      </button>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-gray" onclick="closeFormBuilder()">ยกเลิก</button>
+        <button type="button" class="btn btn-blue" id="saveSchemaBtn" onclick="saveFormSchema()">บันทึกฟอร์ม</button>
+      </div>
     </div>
   </div>
 
@@ -356,6 +325,17 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbwB1NHerVwH0JLUVYLwyH_8oEbYAIJb7YW91SY_OwV6o5hn2zHmwRw8kyNjroTgcYjBew/exec";
     const SHEET_URL = "https://docs.google.com/spreadsheets/d/12zOuuq2H4yf96O2z8fi5vEQxzpH-PSLrBcrHof0_j1o/edit?usp=sharing";
 
+    const DEFAULT_SCHEMA = {
+      title: "บันทึกการฝากของ",
+      fields: [
+        { id: "gradId", label: "รหัสบัณฑิต", type: "text", placeholder: "กรอกรหัสบัณฑิต (ถ้ามี)", required: false, options: [] },
+        { id: "studentId", label: "รหัสนักศึกษา", type: "tel", placeholder: "00000000", required: true, options: [] },
+        { id: "phone", label: "เบอร์โทรศัพท์", type: "tel", placeholder: "0000000000", required: false, options: [] },
+        { id: "otherContact", label: "ช่องทางติดต่ออื่นๆ", type: "text", placeholder: "เช่น Line ID, IG, Facebook", required: false, options: [] }
+      ]
+    };
+
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     let allItems = [];
     let isFetching = false;
     let pendingUpdates = 0;
@@ -363,19 +343,16 @@
     let editingRow = null;
     let waitMode = false;
     let toastTimer = null;
+    let builderSchema = structuredClone(DEFAULT_SCHEMA);
 
-    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-    function openSheet() {
-      window.open(SHEET_URL, "_blank");
-    }
+    function openSheet() { window.open(SHEET_URL, "_blank"); }
 
     function showToast(text, type = "ok") {
       const toast = document.getElementById("toast");
       toast.textContent = text;
       toast.className = "toast show " + type;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { toast.classList.remove("show"); }, 2200);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
     }
 
     function onSearchInput() {
@@ -403,8 +380,7 @@
 
         const newItems = data.items || [];
         const hash = JSON.stringify(newItems);
-        const now = new Date().toLocaleTimeString("th-TH");
-        document.getElementById("syncText").textContent = "อัปเดตล่าสุด " + now;
+        document.getElementById("syncText").textContent = "อัปเดตล่าสุด " + new Date().toLocaleTimeString("th-TH");
 
         if (force || hash !== lastHash) {
           allItems = newItems;
@@ -426,10 +402,10 @@
       document.getElementById("statDone").textContent = allItems.filter(i => i.status === "รับแล้ว").length;
     }
 
-    function getBadgeClass(status) {
-      if (status === "รับแล้ว") return "badge-done";
-      if (status === "รอรับ") return "badge-wait";
-      return "badge-stored";
+    function getStatusClass(status) {
+      if (status === "รับแล้ว") return "status-done";
+      if (status === "รอรับ") return "status-wait";
+      return "status-stored";
     }
 
     function renderTable() {
@@ -448,57 +424,50 @@
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr class="empty-row"><td colspan="6" class="empty">ไม่พบรายการที่ค้นหา</td></tr>';
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="5" class="empty">ไม่พบรายการที่ค้นหา</td></tr>';
         return;
       }
 
       tbody.innerHTML = filtered.map(item => `
         <tr>
-          <!-- คอลัมน์รวมสำหรับมือถือ (แสดงเฉพาะรหัส / รหัสนศ. แตะเพื่อแก้ไข) -->
-          <td class="col-id-mobile id-mobile-only" onclick="openEditModal(${item.row})">
+          <!-- Mobile: ID only (tap for details/note) -->
+          <td class="col-id-mobile id-mobile-only" onclick="openNoteModal(${item.row})">
             ${item.gradId
               ? `<div class="mobile-grad">${escapeHtml(item.gradId)}</div><div class="mobile-sid">${escapeHtml(item.studentId)}</div>`
               : `<div class="mobile-sid primary">${escapeHtml(item.studentId)}</div>`
             }
-            <div class="mobile-edit-hint">แตะเพื่อดู/แก้ไข</div>
+            <div class="mobile-edit-hint">แตะเพื่อดูติดต่อ / หมายเหตุ</div>
           </td>
 
-          <!-- คอลัมน์สำหรับหน้าจอใหญ่ -->
+          <!-- Desktop columns -->
           <td class="col-desktop-only">${escapeHtml(item.gradId || "-")}</td>
           <td class="col-desktop-only"><strong>${escapeHtml(item.studentId)}</strong></td>
           <td class="col-desktop-only">${escapeHtml(item.contact || "-")}</td>
 
-          <!-- สถานะ + ปุ่มรับแล้ว (แสดงทั้งมือถือและคอม) -->
+          <!-- Clear color-coded Status Dropdown -->
           <td class="col-status">
-            <div class="status-group">
-              <span class="badge ${getBadgeClass(item.status)}">${escapeHtml(item.status)}</span>
-              <button class="btn-done-toggle ${item.status === 'รับแล้ว' ? 'active' : ''}" onclick="toggleReceived(${item.row})">รับแล้ว</button>
-            </div>
+            <select class="status-select ${getStatusClass(item.status)}"
+                    onchange="changeStatus(${item.row}, this.value)">
+              <option value="ฝากแล้ว" ${item.status === "ฝากแล้ว" ? "selected" : ""}>ฝากแล้ว</option>
+              <option value="รอรับ" ${item.status === "รอรับ" ? "selected" : ""}>รอรับ</option>
+              <option value="รับแล้ว" ${item.status === "รับแล้ว" ? "selected" : ""}>รับแล้ว</option>
+            </select>
           </td>
 
-          <!-- หมายเหตุ + ปุ่มแก้ไข (คอม) -->
           <td class="col-desktop-only">
-            <button class="btn-note" onclick="openEditModal(${item.row})" title="${escapeHtml(item.note || 'เพิ่มหมายเหตุ')}">
+            <button class="btn-note" onclick="openNoteModal(${item.row})" title="${escapeHtml(item.note || 'เพิ่มหมายเหตุ')}">
               <span class="note-text">${item.note ? escapeHtml(item.note) : '✎ เพิ่ม'}</span>
             </button>
-          </td>
-          <td class="col-desktop-only">
-            <button class="btn-edit" onclick="openEditModal(${item.row})">✎ แก้ไข</button>
           </td>
         </tr>
       `).join("");
     }
 
-    async function toggleReceived(row) {
+    async function changeStatus(row, newStatus) {
       const target = allItems.find(i => i.row === row);
-      if (!target) return;
+      if (!target || target.status === newStatus) return;
 
       const prevStatus = target.status;
-      let newStatus = "รับแล้ว";
-      if (target.status === "รับแล้ว") {
-        newStatus = (target.note || "").includes("รอรับ") ? "รอรับ" : "ฝากแล้ว";
-      }
-
       target.status = newStatus;
       lastHash = JSON.stringify(allItems);
       updateStats();
@@ -511,11 +480,12 @@
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "updateStatus", row: row, status: newStatus })
+          body: JSON.stringify({ action: "updateStatus", row, status: newStatus })
         });
         const data = await res.json();
         if (!data.success) throw new Error(data.error || "อัปเดตไม่สำเร็จ");
         document.getElementById("syncText").textContent = "บันทึกแล้ว " + new Date().toLocaleTimeString("th-TH");
+        showToast(`เปลี่ยนสถานะเป็น "${newStatus}" แล้ว`, "ok");
       } catch (err) {
         target.status = prevStatus;
         lastHash = JSON.stringify(allItems);
@@ -527,62 +497,41 @@
       }
     }
 
-    function openEditModal(row) {
+    /* ===== Detail & Note Modal ===== */
+    function openNoteModal(row) {
       const target = allItems.find(i => i.row === row);
       if (!target) return;
       editingRow = row;
-
-      document.getElementById("editModalTitle").textContent =
-        "แก้ไขข้อมูล (รหัสนศ. " + target.studentId + ")";
-      document.getElementById("editGradId").value = target.gradId || "";
-      document.getElementById("editStudentId").value = target.studentId || "";
-      document.getElementById("editContact").value = target.contact || "";
-      document.getElementById("editStatus").value = target.status || "ฝากแล้ว";
-      document.getElementById("editNote").value = target.note || "";
-      document.getElementById("waitDateInput").value = "";
-
       waitMode = target.status === "รอรับ" || (target.note || "").startsWith("รอรับ");
-      updateWaitUI();
-      document.getElementById("editModal").style.display = "flex";
-    }
 
-    function closeEditModal() {
-      editingRow = null;
-      document.getElementById("editModal").style.display = "none";
-    }
-
-    function onEditStatusChange() {
-      const status = document.getElementById("editStatus").value;
-      waitMode = status === "รอรับ";
+      document.getElementById("noteModalTitle").textContent = "รายละเอียด / หมายเหตุ";
+      document.getElementById("itemDetailBox").innerHTML = `
+        <div><strong>รหัสบัณฑิต:</strong> ${escapeHtml(target.gradId || "-")}</div>
+        <div><strong>รหัสนักศึกษา:</strong> ${escapeHtml(target.studentId || "-")}</div>
+        <div><strong>ช่องทางติดต่อ:</strong> ${escapeHtml(target.contact || "-")}</div>
+      `;
+      document.getElementById("noteInput").value = target.note || "";
+      document.getElementById("waitDateInput").value = "";
       updateWaitUI();
+      document.getElementById("noteModal").style.display = "flex";
     }
 
     function toggleWaitMode() {
       waitMode = !waitMode;
-      const noteEl = document.getElementById("editNote");
-      const statusEl = document.getElementById("editStatus");
+      const noteEl = document.getElementById("noteInput");
       if (waitMode) {
-        const dateVal = document.getElementById("waitDateInput").value;
-        noteEl.value = dateVal ? formatWaitText(dateVal) : "รอรับ";
-        statusEl.value = "รอรับ";
+        const d = document.getElementById("waitDateInput").value;
+        noteEl.value = d ? formatWaitText(d) : "รอรับ";
       } else {
         document.getElementById("waitDateInput").value = "";
         noteEl.value = noteEl.value.replace(/^รอรับ(\s+\d{1,2}\s+[A-Za-z]{3}\s+\d{4})?\s*/, "").trim();
-        if (statusEl.value === "รอรับ") statusEl.value = "ฝากแล้ว";
       }
       updateWaitUI();
     }
 
     function updateWaitUI() {
-      const btn = document.getElementById("waitToggleBtn");
-      const dateEl = document.getElementById("waitDateInput");
-      if (waitMode) {
-        btn.classList.add("active");
-        dateEl.classList.remove("hidden");
-      } else {
-        btn.classList.remove("active");
-        dateEl.classList.add("hidden");
-      }
+      document.getElementById("waitToggleBtn").classList.toggle("active", waitMode);
+      document.getElementById("waitDateInput").classList.toggle("hidden", !waitMode);
     }
 
     function formatWaitText(dateStr) {
@@ -591,72 +540,190 @@
     }
 
     function applyWaitDate() {
-      const dateVal = document.getElementById("waitDateInput").value;
-      const noteEl = document.getElementById("editNote");
-      noteEl.value = dateVal ? formatWaitText(dateVal) : "รอรับ";
-      document.getElementById("editStatus").value = "รอรับ";
+      const d = document.getElementById("waitDateInput").value;
+      document.getElementById("noteInput").value = d ? formatWaitText(d) : "รอรับ";
     }
 
-    async function saveEdit(e) {
-      e.preventDefault();
+    function closeNoteModal() {
+      editingRow = null;
+      document.getElementById("noteModal").style.display = "none";
+    }
+
+    async function saveNote() {
       if (editingRow === null) return;
       const target = allItems.find(i => i.row === editingRow);
       if (!target) return;
 
-      const gradId = document.getElementById("editGradId").value.trim().toUpperCase();
-      const studentId = document.getElementById("editStudentId").value.trim();
-      const contact = document.getElementById("editContact").value.trim();
-      const status = document.getElementById("editStatus").value;
-      const note = document.getElementById("editNote").value.trim();
-
-      if (!/^\d{8}$/.test(studentId)) {
-        showToast("รหัสนักศึกษาต้องเป็นตัวเลข 8 หลัก", "err");
-        return;
-      }
-
       const row = editingRow;
-      const prev = { ...target };
+      const prevNote = target.note;
+      const prevStatus = target.status;
+      const note = document.getElementById("noteInput").value.trim();
+      let newStatus = target.status;
+      if (waitMode) newStatus = "รอรับ";
+      else if (target.status === "รอรับ") newStatus = "ฝากแล้ว";
 
-      target.gradId = gradId;
-      target.studentId = studentId;
-      target.contact = contact;
-      target.status = status;
       target.note = note;
-
+      target.status = newStatus;
       lastHash = JSON.stringify(allItems);
       updateStats();
       renderTable();
-      closeEditModal();
+      closeNoteModal();
 
       pendingUpdates++;
-      document.getElementById("syncText").textContent = "กำลังบันทึกการแก้ไข...";
-
       try {
         const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "edit",
-            row: row,
-            gradId: gradId,
-            studentId: studentId,
-            contact: contact,
-            status: status,
-            note: note
-          })
+          body: JSON.stringify({ action: "updateNote", row, note, status: newStatus })
         });
         const data = await res.json();
-        if (!data.success) throw new Error(data.error || "บันทึกไม่สำเร็จ");
-        document.getElementById("syncText").textContent = "บันทึกแล้ว " + new Date().toLocaleTimeString("th-TH");
-        showToast("✓ บันทึกการแก้ไขแล้ว", "ok");
+        if (!data.success) throw new Error(data.error || "บันทึกหมายเหตุไม่สำเร็จ");
+        showToast("บันทึกหมายเหตุแล้ว", "ok");
       } catch (err) {
-        Object.assign(target, prev);
+        target.note = prevNote;
+        target.status = prevStatus;
         lastHash = JSON.stringify(allItems);
         updateStats();
         renderTable();
-        showToast("บันทึกไม่สำเร็จ: " + err.message, "err");
+        showToast("เกิดข้อผิดพลาด: " + err.message, "err");
       } finally {
         pendingUpdates--;
+      }
+    }
+
+    /* ===== Google Form-Style Builder ===== */
+    async function openFormBuilder() {
+      document.getElementById("builderModal").style.display = "flex";
+      document.getElementById("builderFields").innerHTML = '<div class="empty">กำลังโหลดโครงสร้างฟอร์ม...</div>';
+      try {
+        const res = await fetch(API_URL + "?action=getFormSchema&_t=" + Date.now());
+        const data = await res.json();
+        if (data.success && data.schema && Array.isArray(data.schema.fields)) {
+          builderSchema = data.schema;
+        } else {
+          builderSchema = structuredClone(DEFAULT_SCHEMA);
+        }
+      } catch {
+        builderSchema = structuredClone(DEFAULT_SCHEMA);
+      }
+      document.getElementById("builderTitle").value = builderSchema.title || "บันทึกการฝากของ";
+      renderBuilderFields();
+    }
+
+    function closeFormBuilder() {
+      document.getElementById("builderModal").style.display = "none";
+    }
+
+    function renderBuilderFields() {
+      const wrap = document.getElementById("builderFields");
+      wrap.innerHTML = builderSchema.fields.map((f, idx) => {
+        const needsOptions = ["select", "radio", "checkbox"].includes(f.type);
+        return `
+          <div class="builder-field">
+            <div class="builder-row">
+              <input type="text" value="${escapeHtml(f.label)}" placeholder="ชื่อหัวข้อคำถาม"
+                     oninput="builderSchema.fields[${idx}].label = this.value">
+              <select onchange="changeFieldType(${idx}, this.value)">
+                <option value="text" ${f.type === "text" ? "selected" : ""}>ข้อความสั้น</option>
+                <option value="tel" ${f.type === "tel" ? "selected" : ""}>ตัวเลข / เบอร์โทร</option>
+                <option value="textarea" ${f.type === "textarea" ? "selected" : ""}>ข้อความยาว</option>
+                <option value="select" ${f.type === "select" ? "selected" : ""}>Dropdown</option>
+                <option value="radio" ${f.type === "radio" ? "selected" : ""}>ตัวเลือกเดียว (Radio)</option>
+                <option value="checkbox" ${f.type === "checkbox" ? "selected" : ""}>หลายตัวเลือก (Checkbox)</option>
+              </select>
+            </div>
+            <input type="text" value="${escapeHtml(f.placeholder || "")}" placeholder="คำอธิบายตัวอย่าง (Placeholder)"
+                   oninput="builderSchema.fields[${idx}].placeholder = this.value"
+                   style="margin-bottom:${needsOptions ? '8px' : '0'};">
+            ${needsOptions ? `
+              <div>
+                <input type="text" value="${escapeHtml((f.options || []).join(', '))}"
+                       placeholder="ตัวเลือก คั่นด้วยเครื่องหมายจุลภาค เช่น กระเป๋า, ร่ม, กล้อง"
+                       oninput="builderSchema.fields[${idx}].options = this.value.split(',').map(s => s.trim()).filter(Boolean)">
+                <div class="builder-hint">คั่นแต่ละตัวเลือกด้วย , (จุลภาค)</div>
+              </div>
+            ` : ""}
+            <div class="builder-footer">
+              <label>
+                <input type="checkbox" ${f.required ? "checked" : ""}
+                       onchange="builderSchema.fields[${idx}].required = this.checked">
+                จำเป็นต้องกรอก
+              </label>
+              <div class="builder-actions">
+                <button type="button" class="btn btn-gray btn-sm" onclick="moveBuilderField(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>↑</button>
+                <button type="button" class="btn btn-gray btn-sm" onclick="moveBuilderField(${idx}, 1)" ${idx === builderSchema.fields.length - 1 ? "disabled" : ""}>↓</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="removeBuilderField(${idx})">ลบ</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function changeFieldType(idx, type) {
+      builderSchema.fields[idx].type = type;
+      if (!["select", "radio", "checkbox"].includes(type)) {
+        builderSchema.fields[idx].options = [];
+      }
+      renderBuilderFields();
+    }
+
+    function addBuilderField() {
+      builderSchema.fields.push({
+        id: "f_" + Date.now(),
+        label: "คำถามใหม่",
+        type: "text",
+        placeholder: "",
+        required: false,
+        options: []
+      });
+      renderBuilderFields();
+    }
+
+    function moveBuilderField(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= builderSchema.fields.length) return;
+      const arr = builderSchema.fields;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      renderBuilderFields();
+    }
+
+    function removeBuilderField(idx) {
+      if (builderSchema.fields.length <= 1) {
+        showToast("ต้องมีอย่างน้อย 1 ช่องกรอก", "err");
+        return;
+      }
+      builderSchema.fields.splice(idx, 1);
+      renderBuilderFields();
+    }
+
+    async function saveFormSchema() {
+      const btn = document.getElementById("saveSchemaBtn");
+      builderSchema.title = document.getElementById("builderTitle").value.trim() || "บันทึกการฝากของ";
+
+      const hasEmpty = builderSchema.fields.some(f => !f.label.trim());
+      if (hasEmpty) {
+        showToast("กรุณากรอกชื่อหัวข้อให้ครบทุกช่อง", "err");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "กำลังบันทึก...";
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "saveFormSchema", schema: builderSchema })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || "บันทึกฟอร์มไม่สำเร็จ");
+        closeFormBuilder();
+        showToast("✓ บันทึกฟอร์มสำหรับงานถัดไปเรียบร้อย", "ok");
+      } catch (err) {
+        showToast("บันทึกไม่สำเร็จ: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "บันทึกฟอร์ม";
       }
     }
 
