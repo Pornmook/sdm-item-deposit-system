@@ -32,16 +32,31 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     }
     .btn-white { background: #FFFFFF; color: #1E3A5F; }
-    .btn-amber { background: #F59E0B; color: #FFFFFF; }
     .btn-sheet { background: #16A34A; color: #FFFFFF; }
     .btn-blue { background: #2563EB; color: #FFFFFF; }
+    .btn-green { background: #16A34A; color: #FFFFFF; }
+    .btn-amber { background: #D97706; color: #FFFFFF; }
     .btn-gray { background: #E2E8F0; color: #334155; }
-    .btn-danger { background: #FEE2E2; color: #B91C1C; }
-    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 6px; }
 
-    /* Color-coded status dropdown (replaces badge + button) */
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .badge-stored { background: #DBEAFE; color: #1D4ED8; }
+    .badge-wait   { background: #FEF3C7; color: #92400E; }
+    .badge-done   { background: #DCFCE7; color: #166534; }
+
+    .btn-done-toggle {
+      padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 700;
+      border: 1.5px solid #16A34A; background: #FFFFFF; color: #16A34A; cursor: pointer;
+      transition: all 0.15s; white-space: nowrap;
+    }
+    .btn-done-toggle:hover { background: #F0FDF4; }
+    .btn-done-toggle.active { background: #16A34A; color: #FFFFFF; border-color: #16A34A; }
+
+    /* Desktop color-coded status dropdown */
     .status-select {
-      padding: 7px 26px 7px 12px;
+      padding: 6px 26px 6px 12px;
       border-radius: 999px;
       border: 1.5px solid transparent;
       font-size: 13px;
@@ -118,7 +133,8 @@
       vertical-align: middle;
     }
     .empty { text-align: center; padding: 36px 16px; color: #64748B; font-size: 14px; }
-    .id-mobile-only { display: none; }
+    .mobile-only { display: none; }
+    .mobile-status-group { display: flex; align-items: center; gap: 6px; }
 
     /* Modals */
     .modal-backdrop {
@@ -126,26 +142,16 @@
       display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
     }
     .modal {
-      background: #FFFFFF; width: 100%; max-width: 440px; max-height: 92vh;
+      background: #FFFFFF; width: 100%; max-width: 420px; max-height: 92vh;
       overflow-y: auto; border-radius: 14px; padding: 20px;
       box-shadow: 0 12px 28px rgba(0,0,0,0.2);
     }
-    .modal-wide { max-width: 640px; }
     .modal h3 { margin: 0 0 12px; font-size: 17px; color: #1E3A5F; }
-    .form-field { margin-bottom: 12px; }
-    .form-field label {
-      display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px;
-    }
-    .form-field input[type="text"],
-    .form-field select,
-    .form-field textarea {
-      width: 100%; padding: 9px 11px; border: 1px solid #CBD5E1;
-      border-radius: 8px; font-size: 14px; background: #FFFFFF;
-    }
     .detail-box {
       background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;
       padding: 10px 12px; font-size: 13px; margin-bottom: 12px; line-height: 1.6;
     }
+    .confirm-text { font-size: 15px; color: #1E293B; line-height: 1.5; margin: 0 0 14px; }
     .wait-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
     .btn-wait {
       padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
@@ -153,26 +159,11 @@
     }
     .btn-wait.active { background: #D97706; color: #FFFFFF; }
     .hidden { display: none; }
+    .modal textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid #CBD5E1;
+      border-radius: 8px; font-size: 14px; background: #FFFFFF;
+    }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-
-    /* Form Builder Cards */
-    .builder-field {
-      border: 1px solid #CBD5E1; border-left: 4px solid #2563EB;
-      border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #F8FAFC;
-    }
-    .builder-row {
-      display: grid; grid-template-columns: 1fr 150px; gap: 8px; margin-bottom: 8px;
-    }
-    .builder-footer {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 8px; margin-top: 8px;
-    }
-    .builder-footer label {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 13px; font-weight: 600; color: #475569; margin: 0; cursor: pointer;
-    }
-    .builder-actions { display: flex; gap: 4px; }
-    .builder-hint { font-size: 12px; color: #64748B; margin-top: 3px; }
 
     /* Toast */
     .toast {
@@ -195,7 +186,6 @@
       .stat-label { font-size: 11px; }
       .stat-value { font-size: 18px; }
       .toolbar select { width: 100%; }
-      .builder-row { grid-template-columns: 1fr; }
 
       .table-wrap { background: transparent; box-shadow: none; }
       table, tbody { display: block; width: 100%; }
@@ -206,18 +196,22 @@
         margin-bottom: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
       }
       tbody tr.empty-row { display: block; text-align: center; }
-      .col-desktop-only { display: none; }
+
+      .desktop-only { display: none; }
+      .mobile-only { display: block; }
 
       td.col-id-mobile {
         display: block; flex: 1; min-width: 0; padding: 0;
         border: none; text-align: left; cursor: pointer;
       }
-      .id-mobile-only { display: block; }
       .mobile-grad { font-size: 16px; font-weight: 700; color: #1E3A5F; line-height: 1.2; }
       .mobile-sid { font-size: 14px; font-weight: 600; color: #475569; line-height: 1.3; }
       .mobile-sid.primary { font-size: 16px; font-weight: 700; color: #1E293B; }
       .mobile-edit-hint { font-size: 11px; color: #94A3B8; margin-top: 2px; }
-      td.col-status { display: flex; align-items: center; padding: 0; border: none; flex-shrink: 0; }
+
+      td.col-status-mobile {
+        display: flex; align-items: center; padding: 0; border: none; flex-shrink: 0;
+      }
     }
   </style>
 </head>
@@ -234,7 +228,6 @@
         </div>
       </div>
       <div class="topbar-actions">
-        <button class="btn btn-amber" onclick="openFormBuilder()">⚙ แก้ไขฟอร์ม</button>
         <button class="btn btn-white" onclick="window.open('form.html', '_blank')">＋ ฟอร์ม User</button>
         <button class="btn btn-sheet" onclick="openSheet()">sheet</button>
         <button class="btn btn-blue" onclick="loadData(true)">↻ รีเฟรช</button>
@@ -279,6 +272,18 @@
     </div>
   </div>
 
+  <!-- Modal ยืนยันการเปลี่ยนสถานะ (รับแล้ว) -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal">
+      <h3 id="confirmTitle">ยืนยันการเปลี่ยนสถานะ</h3>
+      <p class="confirm-text" id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-gray" onclick="closeConfirmModal()">ยกเลิก</button>
+        <button type="button" class="btn btn-green" id="confirmOkBtn" onclick="confirmStatusChange()">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal รายละเอียด & หมายเหตุรายการ -->
   <div class="modal-backdrop" id="noteModal">
     <div class="modal">
@@ -288,9 +293,7 @@
         <button type="button" class="btn-wait" id="waitToggleBtn" onclick="toggleWaitMode()">รอรับ</button>
         <input type="date" id="waitDateInput" class="hidden" onchange="applyWaitDate()" style="padding:5px 8px;border:1px solid #CBD5E1;border-radius:6px;">
       </div>
-      <div class="form-field">
-        <textarea id="noteInput" rows="3" placeholder="เพิ่มหมายเหตุ..."></textarea>
-      </div>
+      <textarea id="noteInput" rows="3" placeholder="เพิ่มหมายเหตุ..."></textarea>
       <div class="modal-actions">
         <button type="button" class="btn btn-gray" onclick="closeNoteModal()">ยกเลิก</button>
         <button type="button" class="btn btn-blue" onclick="saveNote()">บันทึกหมายเหตุ</button>
@@ -298,42 +301,9 @@
     </div>
   </div>
 
-  <!-- Modal Form Builder (แก้ไขฟอร์ม User สำหรับงานถัดไป) -->
-  <div class="modal-backdrop" id="builderModal">
-    <div class="modal modal-wide">
-      <h3>⚙ แก้ไขฟอร์ม User (สำหรับงานถัดไป)</h3>
-
-      <div class="form-field">
-        <label>ชื่อหัวข้อฟอร์ม</label>
-        <input type="text" id="builderTitle" placeholder="เช่น บันทึกการฝากของ - งานรับปริญญา 2570">
-      </div>
-
-      <div id="builderFields"></div>
-
-      <button type="button" class="btn btn-gray" style="width:100%; border:1.5px dashed #94A3B8;" onclick="addBuilderField()">
-        ＋ เพิ่มคำถาม / ช่องกรอกใหม่
-      </button>
-
-      <div class="modal-actions">
-        <button type="button" class="btn btn-gray" onclick="closeFormBuilder()">ยกเลิก</button>
-        <button type="button" class="btn btn-blue" id="saveSchemaBtn" onclick="saveFormSchema()">บันทึกฟอร์ม</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbwB1NHerVwH0JLUVYLwyH_8oEbYAIJb7YW91SY_OwV6o5hn2zHmwRw8kyNjroTgcYjBew/exec";
     const SHEET_URL = "https://docs.google.com/spreadsheets/d/12zOuuq2H4yf96O2z8fi5vEQxzpH-PSLrBcrHof0_j1o/edit?usp=sharing";
-
-    const DEFAULT_SCHEMA = {
-      title: "บันทึกการฝากของ",
-      fields: [
-        { id: "gradId", label: "รหัสบัณฑิต", type: "text", placeholder: "กรอกรหัสบัณฑิต (ถ้ามี)", required: false, options: [] },
-        { id: "studentId", label: "รหัสนักศึกษา", type: "tel", placeholder: "00000000", required: true, options: [] },
-        { id: "phone", label: "เบอร์โทรศัพท์", type: "tel", placeholder: "0000000000", required: false, options: [] },
-        { id: "otherContact", label: "ช่องทางติดต่ออื่นๆ", type: "text", placeholder: "เช่น Line ID, IG, Facebook", required: false, options: [] }
-      ]
-    };
 
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     let allItems = [];
@@ -343,7 +313,7 @@
     let editingRow = null;
     let waitMode = false;
     let toastTimer = null;
-    let builderSchema = structuredClone(DEFAULT_SCHEMA);
+    let pendingConfirm = null;
 
     function openSheet() { window.open(SHEET_URL, "_blank"); }
 
@@ -408,6 +378,12 @@
       return "status-stored";
     }
 
+    function getBadgeClass(status) {
+      if (status === "รับแล้ว") return "badge-done";
+      if (status === "รอรับ") return "badge-wait";
+      return "badge-stored";
+    }
+
     function renderTable() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const statusFilter = document.getElementById("statusFilter").value;
@@ -430,8 +406,8 @@
 
       tbody.innerHTML = filtered.map(item => `
         <tr>
-          <!-- Mobile: ID only (tap for details/note) -->
-          <td class="col-id-mobile id-mobile-only" onclick="openNoteModal(${item.row})">
+          <!-- Mobile: ID only -->
+          <td class="col-id-mobile mobile-only" onclick="openNoteModal(${item.row})">
             ${item.gradId
               ? `<div class="mobile-grad">${escapeHtml(item.gradId)}</div><div class="mobile-sid">${escapeHtml(item.studentId)}</div>`
               : `<div class="mobile-sid primary">${escapeHtml(item.studentId)}</div>`
@@ -439,13 +415,20 @@
             <div class="mobile-edit-hint">แตะเพื่อดูติดต่อ / หมายเหตุ</div>
           </td>
 
-          <!-- Desktop columns -->
-          <td class="col-desktop-only">${escapeHtml(item.gradId || "-")}</td>
-          <td class="col-desktop-only"><strong>${escapeHtml(item.studentId)}</strong></td>
-          <td class="col-desktop-only">${escapeHtml(item.contact || "-")}</td>
+          <!-- Mobile: Status badge + รับแล้ว button (asks confirmation) -->
+          <td class="col-status-mobile mobile-only">
+            <div class="mobile-status-group">
+              <span class="badge ${getBadgeClass(item.status)}">${escapeHtml(item.status)}</span>
+              <button type="button" class="btn-done-toggle ${item.status === 'รับแล้ว' ? 'active' : ''}"
+                      onclick="askConfirmReceived(${item.row})">รับแล้ว</button>
+            </div>
+          </td>
 
-          <!-- Clear color-coded Status Dropdown -->
-          <td class="col-status">
+          <!-- Desktop columns -->
+          <td class="desktop-only">${escapeHtml(item.gradId || "-")}</td>
+          <td class="desktop-only"><strong>${escapeHtml(item.studentId)}</strong></td>
+          <td class="desktop-only">${escapeHtml(item.contact || "-")}</td>
+          <td class="desktop-only">
             <select class="status-select ${getStatusClass(item.status)}"
                     onchange="changeStatus(${item.row}, this.value)">
               <option value="ฝากแล้ว" ${item.status === "ฝากแล้ว" ? "selected" : ""}>ฝากแล้ว</option>
@@ -453,14 +436,56 @@
               <option value="รับแล้ว" ${item.status === "รับแล้ว" ? "selected" : ""}>รับแล้ว</option>
             </select>
           </td>
-
-          <td class="col-desktop-only">
+          <td class="desktop-only">
             <button class="btn-note" onclick="openNoteModal(${item.row})" title="${escapeHtml(item.note || 'เพิ่มหมายเหตุ')}">
               <span class="note-text">${item.note ? escapeHtml(item.note) : '✎ เพิ่ม'}</span>
             </button>
           </td>
         </tr>
       `).join("");
+    }
+
+    /* ===== Confirmation Modal for Mobile รับแล้ว Button ===== */
+    function askConfirmReceived(row) {
+      const target = allItems.find(i => i.row === row);
+      if (!target) return;
+
+      const label = target.gradId ? `${target.gradId} (${target.studentId})` : target.studentId;
+      const isAlreadyDone = target.status === "รับแล้ว";
+      const newStatus = isAlreadyDone
+        ? ((target.note || "").includes("รอรับ") ? "รอรับ" : "ฝากแล้ว")
+        : "รับแล้ว";
+
+      pendingConfirm = { row, newStatus };
+
+      const okBtn = document.getElementById("confirmOkBtn");
+      if (isAlreadyDone) {
+        document.getElementById("confirmTitle").textContent = "ยกเลิกสถานะ \"รับแล้ว\"?";
+        document.getElementById("confirmMessage").innerHTML =
+          `ต้องการเปลี่ยนสถานะของ <strong>${escapeHtml(label)}</strong> กลับเป็น <strong>"${newStatus}"</strong> ใช่หรือไม่?`;
+        okBtn.className = "btn btn-amber";
+        okBtn.textContent = "ยืนยันเปลี่ยนกลับ";
+      } else {
+        document.getElementById("confirmTitle").textContent = "ยืนยันรับของแล้ว?";
+        document.getElementById("confirmMessage").innerHTML =
+          `ยืนยันเปลี่ยนสถานะของ <strong>${escapeHtml(label)}</strong> เป็น <strong>"รับแล้ว"</strong> ใช่หรือไม่?`;
+        okBtn.className = "btn btn-green";
+        okBtn.textContent = "ยืนยันรับแล้ว";
+      }
+
+      document.getElementById("confirmModal").style.display = "flex";
+    }
+
+    function closeConfirmModal() {
+      pendingConfirm = null;
+      document.getElementById("confirmModal").style.display = "none";
+    }
+
+    function confirmStatusChange() {
+      if (!pendingConfirm) return;
+      const { row, newStatus } = pendingConfirm;
+      closeConfirmModal();
+      changeStatus(row, newStatus);
     }
 
     async function changeStatus(row, newStatus) {
@@ -588,142 +613,6 @@
         showToast("เกิดข้อผิดพลาด: " + err.message, "err");
       } finally {
         pendingUpdates--;
-      }
-    }
-
-    /* ===== Google Form-Style Builder ===== */
-    async function openFormBuilder() {
-      document.getElementById("builderModal").style.display = "flex";
-      document.getElementById("builderFields").innerHTML = '<div class="empty">กำลังโหลดโครงสร้างฟอร์ม...</div>';
-      try {
-        const res = await fetch(API_URL + "?action=getFormSchema&_t=" + Date.now());
-        const data = await res.json();
-        if (data.success && data.schema && Array.isArray(data.schema.fields)) {
-          builderSchema = data.schema;
-        } else {
-          builderSchema = structuredClone(DEFAULT_SCHEMA);
-        }
-      } catch {
-        builderSchema = structuredClone(DEFAULT_SCHEMA);
-      }
-      document.getElementById("builderTitle").value = builderSchema.title || "บันทึกการฝากของ";
-      renderBuilderFields();
-    }
-
-    function closeFormBuilder() {
-      document.getElementById("builderModal").style.display = "none";
-    }
-
-    function renderBuilderFields() {
-      const wrap = document.getElementById("builderFields");
-      wrap.innerHTML = builderSchema.fields.map((f, idx) => {
-        const needsOptions = ["select", "radio", "checkbox"].includes(f.type);
-        return `
-          <div class="builder-field">
-            <div class="builder-row">
-              <input type="text" value="${escapeHtml(f.label)}" placeholder="ชื่อหัวข้อคำถาม"
-                     oninput="builderSchema.fields[${idx}].label = this.value">
-              <select onchange="changeFieldType(${idx}, this.value)">
-                <option value="text" ${f.type === "text" ? "selected" : ""}>ข้อความสั้น</option>
-                <option value="tel" ${f.type === "tel" ? "selected" : ""}>ตัวเลข / เบอร์โทร</option>
-                <option value="textarea" ${f.type === "textarea" ? "selected" : ""}>ข้อความยาว</option>
-                <option value="select" ${f.type === "select" ? "selected" : ""}>Dropdown</option>
-                <option value="radio" ${f.type === "radio" ? "selected" : ""}>ตัวเลือกเดียว (Radio)</option>
-                <option value="checkbox" ${f.type === "checkbox" ? "selected" : ""}>หลายตัวเลือก (Checkbox)</option>
-              </select>
-            </div>
-            <input type="text" value="${escapeHtml(f.placeholder || "")}" placeholder="คำอธิบายตัวอย่าง (Placeholder)"
-                   oninput="builderSchema.fields[${idx}].placeholder = this.value"
-                   style="margin-bottom:${needsOptions ? '8px' : '0'};">
-            ${needsOptions ? `
-              <div>
-                <input type="text" value="${escapeHtml((f.options || []).join(', '))}"
-                       placeholder="ตัวเลือก คั่นด้วยเครื่องหมายจุลภาค เช่น กระเป๋า, ร่ม, กล้อง"
-                       oninput="builderSchema.fields[${idx}].options = this.value.split(',').map(s => s.trim()).filter(Boolean)">
-                <div class="builder-hint">คั่นแต่ละตัวเลือกด้วย , (จุลภาค)</div>
-              </div>
-            ` : ""}
-            <div class="builder-footer">
-              <label>
-                <input type="checkbox" ${f.required ? "checked" : ""}
-                       onchange="builderSchema.fields[${idx}].required = this.checked">
-                จำเป็นต้องกรอก
-              </label>
-              <div class="builder-actions">
-                <button type="button" class="btn btn-gray btn-sm" onclick="moveBuilderField(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>↑</button>
-                <button type="button" class="btn btn-gray btn-sm" onclick="moveBuilderField(${idx}, 1)" ${idx === builderSchema.fields.length - 1 ? "disabled" : ""}>↓</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="removeBuilderField(${idx})">ลบ</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function changeFieldType(idx, type) {
-      builderSchema.fields[idx].type = type;
-      if (!["select", "radio", "checkbox"].includes(type)) {
-        builderSchema.fields[idx].options = [];
-      }
-      renderBuilderFields();
-    }
-
-    function addBuilderField() {
-      builderSchema.fields.push({
-        id: "f_" + Date.now(),
-        label: "คำถามใหม่",
-        type: "text",
-        placeholder: "",
-        required: false,
-        options: []
-      });
-      renderBuilderFields();
-    }
-
-    function moveBuilderField(idx, dir) {
-      const target = idx + dir;
-      if (target < 0 || target >= builderSchema.fields.length) return;
-      const arr = builderSchema.fields;
-      [arr[idx], arr[target]] = [arr[target], arr[idx]];
-      renderBuilderFields();
-    }
-
-    function removeBuilderField(idx) {
-      if (builderSchema.fields.length <= 1) {
-        showToast("ต้องมีอย่างน้อย 1 ช่องกรอก", "err");
-        return;
-      }
-      builderSchema.fields.splice(idx, 1);
-      renderBuilderFields();
-    }
-
-    async function saveFormSchema() {
-      const btn = document.getElementById("saveSchemaBtn");
-      builderSchema.title = document.getElementById("builderTitle").value.trim() || "บันทึกการฝากของ";
-
-      const hasEmpty = builderSchema.fields.some(f => !f.label.trim());
-      if (hasEmpty) {
-        showToast("กรุณากรอกชื่อหัวข้อให้ครบทุกช่อง", "err");
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "กำลังบันทึก...";
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "saveFormSchema", schema: builderSchema })
-        });
-        const data = await res.json();
-        if (!data.success) throw new Error(data.error || "บันทึกฟอร์มไม่สำเร็จ");
-        closeFormBuilder();
-        showToast("✓ บันทึกฟอร์มสำหรับงานถัดไปเรียบร้อย", "ok");
-      } catch (err) {
-        showToast("บันทึกไม่สำเร็จ: " + err.message, "err");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "บันทึกฟอร์ม";
       }
     }
 
