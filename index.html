@@ -75,7 +75,7 @@
     </div>
   </div>
 
-  <!-- Modal รายละเอียด & หมายเหตุรายการ (มีปฏิทิน ไม่มีปุ่มรอรับ) -->
+  <!-- Modal รายละเอียด & หมายเหตุรายการ -->
   <div class="modal-backdrop" id="noteModal">
     <div class="modal">
       <h3 id="noteModalTitle">รายละเอียด / หมายเหตุ</h3>
@@ -201,12 +201,11 @@
               ? `<div class="mobile-grad">${escapeHtml(item.gradId)}</div><div class="mobile-sid">${escapeHtml(item.studentId)}</div>`
               : `<div class="mobile-sid primary">${escapeHtml(item.studentId)}</div>`
             }
-            <div class="mobile-edit-hint">แตะเพื่อดูติดต่อ / หมายเหตุ</div>
+            <div class="mobile-edit-hint">แตะเพื่อดูสถานะ / ติดต่อ / หมายเหตุ</div>
           </td>
 
           <td class="col-status-mobile mobile-only">
             <div class="mobile-status-group">
-              <span class="badge ${getBadgeClass(item.status)}">${escapeHtml(item.status)}</span>
               <button type="button" class="btn-done-toggle ${item.status === 'รับแล้ว' ? 'active' : ''}"
                       onclick="askConfirmReceived(${item.row})">รับแล้ว</button>
             </div>
@@ -318,6 +317,7 @@
         <div><strong>รหัสบัณฑิต:</strong> ${escapeHtml(target.gradId || "-")}</div>
         <div><strong>รหัสนักศึกษา:</strong> ${escapeHtml(target.studentId || "-")}</div>
         <div><strong>ช่องทางติดต่อ:</strong> ${escapeHtml(target.contact || "-")}</div>
+        <div><strong>สถานะ:</strong> <span class="badge ${getBadgeClass(target.status)}">${escapeHtml(target.status)}</span></div>
       `;
       document.getElementById("noteInput").value = target.note || "";
       document.getElementById("waitDateInput").value = "";
