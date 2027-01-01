@@ -4,216 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>Admin - ระบบจัดการการฝากของ</title>
-  <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    body { margin: 0; padding: 14px; background: #F1F5F9; color: #1E293B; }
-    .container { max-width: 1080px; margin: 0 auto; }
-
-    .topbar {
-      background: #1E3A5F; color: #FFFFFF; padding: 14px 18px;
-      border-radius: 12px; display: flex; justify-content: space-between;
-      align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
-    }
-    .topbar h2 { margin: 0; font-size: 18px; }
-    .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .sync-status {
-      font-size: 12px; color: #CBD5E1; margin-top: 4px;
-      display: flex; align-items: center; gap: 6px;
-    }
-    .dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: #22C55E; display: inline-block; animation: pulse 1.5s infinite;
-    }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-
-    .btn {
-      padding: 8px 13px; border-radius: 8px; border: none;
-      font-size: 13px; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    }
-    .btn-white { background: #FFFFFF; color: #1E3A5F; }
-    .btn-sheet { background: #16A34A; color: #FFFFFF; }
-    .btn-blue { background: #2563EB; color: #FFFFFF; }
-    .btn-green { background: #16A34A; color: #FFFFFF; }
-    .btn-amber { background: #D97706; color: #FFFFFF; }
-    .btn-gray { background: #E2E8F0; color: #334155; }
-
-    .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; white-space: nowrap;
-    }
-    .badge-stored { background: #DBEAFE; color: #1D4ED8; }
-    .badge-wait   { background: #FEF3C7; color: #92400E; }
-    .badge-done   { background: #DCFCE7; color: #166534; }
-
-    .btn-done-toggle {
-      padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 700;
-      border: 1.5px solid #16A34A; background: #FFFFFF; color: #16A34A; cursor: pointer;
-      transition: all 0.15s; white-space: nowrap;
-    }
-    .btn-done-toggle:hover { background: #F0FDF4; }
-    .btn-done-toggle.active { background: #16A34A; color: #FFFFFF; border-color: #16A34A; }
-
-    /* Desktop color-coded status dropdown */
-    .status-select {
-      padding: 6px 26px 6px 12px;
-      border-radius: 999px;
-      border: 1.5px solid transparent;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      appearance: none;
-      -webkit-appearance: none;
-      background-repeat: no-repeat;
-      background-position: right 9px center;
-      background-size: 10px;
-      background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23334155'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
-    }
-    .status-stored { background-color: #DBEAFE; color: #1D4ED8; border-color: #93C5FD; }
-    .status-wait   { background-color: #FEF3C7; color: #92400E; border-color: #FCD34D; }
-    .status-done   { background-color: #DCFCE7; color: #166534; border-color: #86EFAC; }
-
-    .btn-note {
-      padding: 6px 10px; border-radius: 6px; font-size: 12px;
-      border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155; cursor: pointer;
-    }
-
-    .stats {
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 8px; margin-bottom: 12px;
-    }
-    .stat-card {
-      background: #FFFFFF; padding: 10px; border-radius: 10px;
-      text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-    }
-    .stat-label { font-size: 12px; color: #64748B; }
-    .stat-value { font-size: 20px; font-weight: 700; margin-top: 2px; }
-    .c-blue { color: #1D4ED8; }
-    .c-amber { color: #B45309; }
-    .c-green { color: #166534; }
-
-    .toolbar {
-      background: #FFFFFF; padding: 10px; border-radius: 10px;
-      display: flex; gap: 8px; flex-wrap: wrap;
-      margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-    }
-    .search-box { position: relative; flex: 1; min-width: 200px; }
-    .search-box input {
-      width: 100%; padding: 10px 36px 10px 12px;
-      border: 1px solid #CBD5E1; border-radius: 8px; font-size: 14px;
-    }
-    .clear-btn {
-      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-      background: #E2E8F0; color: #475569; border: none; border-radius: 50%;
-      width: 24px; height: 24px; font-size: 12px; font-weight: 700;
-      cursor: pointer; display: none; align-items: center; justify-content: center;
-    }
-    .toolbar select {
-      padding: 10px 12px; border: 1px solid #CBD5E1;
-      border-radius: 8px; font-size: 14px; background: #FFFFFF;
-    }
-
-    .table-wrap {
-      background: #FFFFFF; border-radius: 12px;
-      overflow-x: auto; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-    table { width: 100%; border-collapse: collapse; }
-    th {
-      background: #F8FAFC; color: #334155; font-weight: 600;
-      font-size: 13px; padding: 12px; text-align: center;
-      border-bottom: 1px solid #E2E8F0;
-    }
-    td {
-      padding: 11px 10px; text-align: center;
-      border-bottom: 1px solid #F1F5F9; font-size: 14px;
-    }
-    .note-text {
-      max-width: 160px; overflow: hidden; text-overflow: ellipsis;
-      white-space: nowrap; font-size: 13px; color: #475569; display: inline-block;
-      vertical-align: middle;
-    }
-    .empty { text-align: center; padding: 36px 16px; color: #64748B; font-size: 14px; }
-    .mobile-only { display: none; }
-    .mobile-status-group { display: flex; align-items: center; gap: 6px; }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
-      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
-    }
-    .modal {
-      background: #FFFFFF; width: 100%; max-width: 420px; max-height: 92vh;
-      overflow-y: auto; border-radius: 14px; padding: 20px;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.2);
-    }
-    .modal h3 { margin: 0 0 12px; font-size: 17px; color: #1E3A5F; }
-    .detail-box {
-      background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;
-      padding: 10px 12px; font-size: 13px; margin-bottom: 12px; line-height: 1.6;
-    }
-    .confirm-text { font-size: 15px; color: #1E293B; line-height: 1.5; margin: 0 0 14px; }
-    .wait-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-    .btn-wait {
-      padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
-      border: 1px solid #D97706; background: #FEF3C7; color: #92400E; cursor: pointer;
-    }
-    .btn-wait.active { background: #D97706; color: #FFFFFF; }
-    .hidden { display: none; }
-    .modal textarea {
-      width: 100%; padding: 9px 11px; border: 1px solid #CBD5E1;
-      border-radius: 8px; font-size: 14px; background: #FFFFFF;
-    }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-
-    /* Toast */
-    .toast {
-      position: fixed; bottom: 18px; left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: #1E293B; color: #FFFFFF; padding: 10px 18px;
-      border-radius: 999px; font-size: 13px; font-weight: 600;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
-      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 100; white-space: nowrap;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .toast.ok { background: #16A34A; }
-    .toast.err { background: #DC2626; }
-
-    @media (max-width: 720px) {
-      body { padding: 10px; }
-      .stats { grid-template-columns: repeat(4, 1fr); gap: 6px; }
-      .stat-card { padding: 8px 4px; }
-      .stat-label { font-size: 11px; }
-      .stat-value { font-size: 18px; }
-      .toolbar select { width: 100%; }
-
-      .table-wrap { background: transparent; box-shadow: none; }
-      table, tbody { display: block; width: 100%; }
-      thead { display: none; }
-      tbody tr {
-        display: flex; align-items: center; justify-content: space-between; gap: 10px;
-        background: #FFFFFF; border-radius: 10px; padding: 12px 14px;
-        margin-bottom: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-      }
-      tbody tr.empty-row { display: block; text-align: center; }
-
-      .desktop-only { display: none; }
-      .mobile-only { display: block; }
-
-      td.col-id-mobile {
-        display: block; flex: 1; min-width: 0; padding: 0;
-        border: none; text-align: left; cursor: pointer;
-      }
-      .mobile-grad { font-size: 16px; font-weight: 700; color: #1E3A5F; line-height: 1.2; }
-      .mobile-sid { font-size: 14px; font-weight: 600; color: #475569; line-height: 1.3; }
-      .mobile-sid.primary { font-size: 16px; font-weight: 700; color: #1E293B; }
-      .mobile-edit-hint { font-size: 11px; color: #94A3B8; margin-top: 2px; }
-
-      td.col-status-mobile {
-        display: flex; align-items: center; padding: 0; border: none; flex-shrink: 0;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="admin.css">
 </head>
 <body>
   <div id="toast" class="toast"></div>
@@ -284,14 +75,14 @@
     </div>
   </div>
 
-  <!-- Modal รายละเอียด & หมายเหตุรายการ -->
+  <!-- Modal รายละเอียด & หมายเหตุรายการ (มีปฏิทิน ไม่มีปุ่มรอรับ) -->
   <div class="modal-backdrop" id="noteModal">
     <div class="modal">
       <h3 id="noteModalTitle">รายละเอียด / หมายเหตุ</h3>
       <div class="detail-box" id="itemDetailBox"></div>
-      <div class="wait-row">
-        <button type="button" class="btn-wait" id="waitToggleBtn" onclick="toggleWaitMode()">รอรับ</button>
-        <input type="date" id="waitDateInput" class="hidden" onchange="applyWaitDate()" style="padding:5px 8px;border:1px solid #CBD5E1;border-radius:6px;">
+      <div class="date-row">
+        <label for="waitDateInput">วันที่นัดรับ:</label>
+        <input type="date" id="waitDateInput" onchange="applyWaitDate()">
       </div>
       <textarea id="noteInput" rows="3" placeholder="เพิ่มหมายเหตุ..."></textarea>
       <div class="modal-actions">
@@ -311,7 +102,6 @@
     let pendingUpdates = 0;
     let lastHash = "";
     let editingRow = null;
-    let waitMode = false;
     let toastTimer = null;
     let pendingConfirm = null;
 
@@ -406,7 +196,6 @@
 
       tbody.innerHTML = filtered.map(item => `
         <tr>
-          <!-- Mobile: ID only -->
           <td class="col-id-mobile mobile-only" onclick="openNoteModal(${item.row})">
             ${item.gradId
               ? `<div class="mobile-grad">${escapeHtml(item.gradId)}</div><div class="mobile-sid">${escapeHtml(item.studentId)}</div>`
@@ -415,7 +204,6 @@
             <div class="mobile-edit-hint">แตะเพื่อดูติดต่อ / หมายเหตุ</div>
           </td>
 
-          <!-- Mobile: Status badge + รับแล้ว button (asks confirmation) -->
           <td class="col-status-mobile mobile-only">
             <div class="mobile-status-group">
               <span class="badge ${getBadgeClass(item.status)}">${escapeHtml(item.status)}</span>
@@ -424,7 +212,6 @@
             </div>
           </td>
 
-          <!-- Desktop columns -->
           <td class="desktop-only">${escapeHtml(item.gradId || "-")}</td>
           <td class="desktop-only"><strong>${escapeHtml(item.studentId)}</strong></td>
           <td class="desktop-only">${escapeHtml(item.contact || "-")}</td>
@@ -445,7 +232,6 @@
       `).join("");
     }
 
-    /* ===== Confirmation Modal for Mobile รับแล้ว Button ===== */
     function askConfirmReceived(row) {
       const target = allItems.find(i => i.row === row);
       if (!target) return;
@@ -522,12 +308,10 @@
       }
     }
 
-    /* ===== Detail & Note Modal ===== */
     function openNoteModal(row) {
       const target = allItems.find(i => i.row === row);
       if (!target) return;
       editingRow = row;
-      waitMode = target.status === "รอรับ" || (target.note || "").startsWith("รอรับ");
 
       document.getElementById("noteModalTitle").textContent = "รายละเอียด / หมายเหตุ";
       document.getElementById("itemDetailBox").innerHTML = `
@@ -537,26 +321,7 @@
       `;
       document.getElementById("noteInput").value = target.note || "";
       document.getElementById("waitDateInput").value = "";
-      updateWaitUI();
       document.getElementById("noteModal").style.display = "flex";
-    }
-
-    function toggleWaitMode() {
-      waitMode = !waitMode;
-      const noteEl = document.getElementById("noteInput");
-      if (waitMode) {
-        const d = document.getElementById("waitDateInput").value;
-        noteEl.value = d ? formatWaitText(d) : "รอรับ";
-      } else {
-        document.getElementById("waitDateInput").value = "";
-        noteEl.value = noteEl.value.replace(/^รอรับ(\s+\d{1,2}\s+[A-Za-z]{3}\s+\d{4})?\s*/, "").trim();
-      }
-      updateWaitUI();
-    }
-
-    function updateWaitUI() {
-      document.getElementById("waitToggleBtn").classList.toggle("active", waitMode);
-      document.getElementById("waitDateInput").classList.toggle("hidden", !waitMode);
     }
 
     function formatWaitText(dateStr) {
@@ -566,7 +331,9 @@
 
     function applyWaitDate() {
       const d = document.getElementById("waitDateInput").value;
-      document.getElementById("noteInput").value = d ? formatWaitText(d) : "รอรับ";
+      if (d) {
+        document.getElementById("noteInput").value = formatWaitText(d);
+      }
     }
 
     function closeNoteModal() {
@@ -583,9 +350,13 @@
       const prevNote = target.note;
       const prevStatus = target.status;
       const note = document.getElementById("noteInput").value.trim();
+
       let newStatus = target.status;
-      if (waitMode) newStatus = "รอรับ";
-      else if (target.status === "รอรับ") newStatus = "ฝากแล้ว";
+      if (note.includes("รอรับ") && target.status !== "รับแล้ว") {
+        newStatus = "รอรับ";
+      } else if (!note.includes("รอรับ") && target.status === "รอรับ") {
+        newStatus = "ฝากแล้ว";
+      }
 
       target.note = note;
       target.status = newStatus;
