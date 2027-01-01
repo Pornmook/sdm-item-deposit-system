@@ -142,27 +142,38 @@ body {
 .badge-wait   { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
 .badge-done   { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
 
-/* Mobile รับแล้ว toggle button */
+/* Mobile รับแล้ว toggle button: green when unpressed, grey when already pressed */
 .btn-done-toggle {
   padding: 8px 14px;
   border-radius: var(--radius-md);
   font-size: 13px;
   font-weight: 700;
   border: 1.5px solid var(--green);
-  background: #FFFFFF;
-  color: var(--green);
+  background: var(--green);
+  color: #FFFFFF;
   cursor: pointer;
   white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
   transition: all 0.15s ease;
 }
 
-.btn-done-toggle:hover { background: var(--green-bg); }
+.btn-done-toggle:hover {
+  background: var(--green-hover);
+  border-color: var(--green-hover);
+}
+
 .btn-done-toggle:active { transform: scale(0.96); }
+
 .btn-done-toggle.active {
-  background: var(--green);
-  color: #FFFFFF;
-  border-color: var(--green);
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+  background: #E2E8F0;
+  color: #64748B;
+  border-color: #CBD5E1;
+  box-shadow: none;
+}
+
+.btn-done-toggle.active:hover {
+  background: #CBD5E1;
+  border-color: #94A3B8;
 }
 
 /* Desktop Status Dropdown */
