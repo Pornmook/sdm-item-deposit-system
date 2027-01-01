@@ -1,0 +1,108 @@
+* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+body {
+  margin: 0;
+  padding: 20px;
+  background: #F1F5F9;
+  color: #1E293B;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+.card {
+  background: #FFFFFF;
+  width: 100%;
+  max-width: 440px;
+  border-radius: 14px;
+  box-shadow: 0 10px 25px rgba(30, 58, 95, 0.1);
+  overflow: hidden;
+}
+.header {
+  background: #1E3A5F;
+  color: #FFFFFF;
+  padding: 20px 24px;
+  text-align: center;
+}
+.header h2 { margin: 0; font-size: 20px; }
+form { padding: 24px; }
+.field { margin-bottom: 18px; }
+label.field-label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 6px;
+  color: #334155;
+}
+.req { color: #DC2626; }
+input[type="text"], input[type="tel"] {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  font-size: 15px;
+}
+input#gradId { text-transform: uppercase; }
+input:focus {
+  outline: none;
+  border-color: #2563EB;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+.hint { font-size: 12px; color: #64748B; margin-top: 4px; }
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #475569;
+  cursor: pointer;
+}
+.check-row input { width: 16px; height: 16px; cursor: pointer; }
+.hidden { display: none; }
+
+button[type="submit"] {
+  width: 100%;
+  padding: 12px;
+  background: #2563EB;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button[type="submit"]:hover { background: #1D4ED8; }
+button[type="submit"]:disabled { background: #94A3B8; cursor: not-allowed; }
+
+.msg-error {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  text-align: center;
+  background: #FEE2E2;
+  color: #991B1B;
+  display: none;
+}
+
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: #16A34A;
+  color: #FFFFFF;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 100;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
